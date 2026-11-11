@@ -5,147 +5,155 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-
 const BASE_URL = process.env.VITE_SITE_URL || 'https://einortsolutions.com';
-const srcDir = path.join(__dirname, 'src');
-const publicRoutes = new Set(['/']);
+const TODAY = new Date().toISOString().split('T')[0];
 
-// 1. Extract static routes from App.tsx
-const appTsxContent = fs.readFileSync(path.join(srcDir, 'App.tsx'), 'utf-8');
-const routeRegex = /<Route[^>]+(path=["']([^"']+)["']|index)[^>]*>/g;
-let match;
-while ((match = routeRegex.exec(appTsxContent)) !== null) {
-  if (match[2]) {
-    const p = match[2];
-    if (!p.includes(':') && !p.includes('*') && p !== 'admin' && p !== 'client-portal') {
-      publicRoutes.add(p.startsWith('/') ? p : `/${p}`);
-    }
+// 1. Static and Hub Pages
+const staticHubPages = [
+  { path: '', changefreq: 'weekly', priority: '1.0' },
+  { path: '/about', changefreq: 'monthly', priority: '0.9' },
+  { path: '/services', changefreq: 'weekly', priority: '0.9' },
+  { path: '/work', changefreq: 'monthly', priority: '0.8' },
+  { path: '/insights', changefreq: 'weekly', priority: '0.9' },
+  { path: '/contact', changefreq: 'monthly', priority: '0.9' },
+];
+
+// 2. Real Services (8 Registered Core Services)
+const serviceIds = [
+  'websites-web-apps',
+  'ui-ux-design',
+  'erp-solutions',
+  'mobile-app-development',
+  'branding-graphic-design',
+  'social-media-management',
+  'digital-advertising',
+  'seo-google-workspace',
+];
+
+// 3. Real Target Industries
+const industryIds = [
+  'healthcare',
+  'finance',
+  'real-estate',
+  'retail',
+];
+
+// 4. Real Target Locations
+const locationIds = [
+  'cameroon',
+  'usa',
+  'canada',
+  'europe',
+  'united-kingdom',
+];
+
+// 5. Case Studies
+const caseStudyIds = [
+  'fintech-mobile-app',
+  'global-logistics-erp',
+  'healthcare-portal',
+];
+
+// 6. Read Insight Articles from articlesData.ts
+const articlesDataPath = path.join(__dirname, 'src', 'features', 'insights', 'articlesData.ts');
+let articles = [];
+if (fs.existsSync(articlesDataPath)) {
+  const content = fs.readFileSync(articlesDataPath, 'utf-8');
+  const articleRegex = /\{\s*"slug":\s*"([^"]+)",\s*"language":\s*"([^"]+)"[\s\S]*?"date":\s*"([^"]+)"/g;
+  let match;
+  while ((match = articleRegex.exec(content)) !== null) {
+    articles.push({
+      slug: match[1],
+      lang: match[2],
+      date: match[3],
+    });
   }
 }
 
-// 2. Discover dynamic routes by crawling the codebase for all explicit links
-function crawlFiles(dir) {
-  const files = fs.readdirSync(dir);
-  for (const file of files) {
-    const filePath = path.join(dir, file);
-    if (fs.statSync(filePath).isDirectory()) {
-      crawlFiles(filePath);
-    } else if (filePath.endsWith('.tsx') || filePath.endsWith('.ts')) {
-      const content = fs.readFileSync(filePath, 'utf-8');
-      
-      const linkRegexes = [
-        /to=["'](\/[^"']*)["']/g,
-        /href=["'](\/[^"']*)["']/g,
-        /to=\{[`'"](\/[^`'"]*)[`'"]\}/g
-      ];
-      for (const regex of linkRegexes) {
-        let linkMatch;
-        while ((linkMatch = regex.exec(content)) !== null) {
-          let routePath = linkMatch[1];
-          // Extrapolate exact path without hash or query string
-          routePath = routePath.split('#')[0].split('?')[0];
-          
-          // Remove /en or /fr from the discovered paths
-          routePath = routePath.replace(/^\/(en|fr)(\/|$)/, '/');
-          if (routePath === '' || routePath === '/') routePath = '/';
-          else if (routePath.endsWith('/')) routePath = routePath.slice(0, -1);
-          
-          if (
-            routePath && 
-            !routePath.includes('$') && 
-            !routePath.includes(':') && 
-            !routePath.startsWith('/admin') && 
-            !routePath.startsWith('/client-portal')
-          ) {
-            publicRoutes.add(routePath);
-          }
-        }
-      }
-    }
-  }
-}
+// Build URL entries
+const urlEntries = [];
 
-if (fs.existsSync(srcDir)) {
-  crawlFiles(srcDir);
-}
-
-// 3. Fallback discovery for dynamically derived data objects that might not be explicitly linked with <Link>
-const dynamicParams = {
-  ':serviceId': ['enterprise-web', 'custom-software', 'saas', 'crm-erp', 'ai-automation', 'ui-ux'],
-  ':region': ['usa', 'canada', 'europe', 'united-kingdom', 'cameroon'],
-  ':industry': ['healthcare', 'finance', 'real-estate', 'retail'],
-  ':caseId': ['global-logistics-erp', 'fintech-mobile-app', 'healthcare-portal']
-};
-
-let appTsxPaths = [];
-let m;
-const routeRegex2 = /<Route[^>]+path=["']([^"']+)["'][^>]*>/g;
-while ((m = routeRegex2.exec(appTsxContent)) !== null) {
-  appTsxPaths.push(m[1].startsWith('/') ? m[1] : `/${m[1]}`);
-}
-
-for (const routePath of appTsxPaths) {
-  if (routePath.includes(':') && !routePath.includes('*')) {
-    let generatedPaths = [routePath];
-    for (const [param, values] of Object.entries(dynamicParams)) {
-      if (routePath.includes(param)) {
-        const newPaths = [];
-        for (const curPath of generatedPaths) {
-          for (const val of values) {
-            newPaths.push(curPath.replace(param, val));
-          }
-        }
-        generatedPaths = newPaths;
-      }
-    }
-    
-    // Add these combinations if they are public
-    if (!routePath.startsWith('/admin') && !routePath.startsWith('/client-portal')) {
-        generatedPaths.forEach(gp => { if (!gp.includes(":")) publicRoutes.add(gp); });
-    }
-  }
-}
-
-const generateUrlEntry = (route) => {
-  const pureRoute = route === '/' ? '' : route;
-  const enUrl = `${BASE_URL}/en${pureRoute}`;
-  const frUrl = `${BASE_URL}/fr${pureRoute}`;
-  const xDefault = enUrl;
-
-  return `
-  <url>
-    <loc>${enUrl}</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}" />
-    <xhtml:link rel="alternate" hreflang="fr" href="${frUrl}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${xDefault}" />
-    <changefreq>${pureRoute === '' ? 'weekly' : 'monthly'}</changefreq>
-    <priority>${pureRoute === '' ? '1.0' : '0.8'}</priority>
-  </url>
-  <url>
-    <loc>${frUrl}</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}" />
-    <xhtml:link rel="alternate" hreflang="fr" href="${frUrl}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${xDefault}" />
-    <changefreq>${pureRoute === '' ? 'weekly' : 'monthly'}</changefreq>
-    <priority>${pureRoute === '' ? '1.0' : '0.8'}</priority>
-  </url>`;
-};
-
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
+// Root URL (Points to English default with alternates)
+urlEntries.push(`  <url>
     <loc>${BASE_URL}/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="${BASE_URL}/en" />
     <xhtml:link rel="alternate" hreflang="fr" href="${BASE_URL}/fr" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${BASE_URL}/en" />
+    <lastmod>${TODAY}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-  </url>${Array.from(publicRoutes)
-  .sort()
-  .map(generateUrlEntry)
-  .join('')}
-</urlset>`;
+  </url>`);
+
+// Helper to generate paired en/fr pages
+function addBilingualRoute(subpath, changefreq = 'monthly', priority = '0.8', lastmod = TODAY) {
+  const cleanSub = subpath ? (subpath.startsWith('/') ? subpath : `/${subpath}`) : '';
+  const enUrl = `${BASE_URL}/en${cleanSub}`;
+  const frUrl = `${BASE_URL}/fr${cleanSub}`;
+
+  urlEntries.push(`  <url>
+    <loc>${enUrl}</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}" />
+    <xhtml:link rel="alternate" hreflang="fr" href="${frUrl}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${enUrl}" />
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`);
+
+  urlEntries.push(`  <url>
+    <loc>${frUrl}</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}" />
+    <xhtml:link rel="alternate" hreflang="fr" href="${frUrl}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${enUrl}" />
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`);
+}
+
+// Add Static Hub Pages
+for (const p of staticHubPages) {
+  addBilingualRoute(p.path, p.changefreq, p.priority);
+}
+
+// Add 8 Core Services
+for (const sId of serviceIds) {
+  addBilingualRoute(`/services/${sId}`, 'weekly', '0.9');
+}
+
+// Add Industries
+for (const ind of industryIds) {
+  addBilingualRoute(`/industries/${ind}`, 'monthly', '0.8');
+}
+
+// Add Locations
+for (const loc of locationIds) {
+  addBilingualRoute(`/locations/${loc}`, 'monthly', '0.8');
+}
+
+// Add Case Studies
+for (const cId of caseStudyIds) {
+  addBilingualRoute(`/case-studies/${cId}`, 'monthly', '0.8');
+}
+
+// Add Articles
+for (const art of articles) {
+  const artUrl = `${BASE_URL}/${art.lang}/insights/${art.slug}`;
+  urlEntries.push(`  <url>
+    <loc>${artUrl}</loc>
+    <xhtml:link rel="alternate" hreflang="${art.lang}" href="${artUrl}" />
+    <lastmod>${art.date || TODAY}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>`);
+}
+
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urlEntries.join('\n')}
+</urlset>
+`;
 
 const publicDir = path.resolve(__dirname, 'public');
 if (!fs.existsSync(publicDir)) {
@@ -153,4 +161,4 @@ if (!fs.existsSync(publicDir)) {
 }
 
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemap);
-console.log('Multilingual Sitemap generated successfully by crawling React Router configuration!');
+console.log(`Multilingual Sitemap generated successfully with ${urlEntries.length} URL entries!`);

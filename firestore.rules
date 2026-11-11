@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Core Auth Helpers
+    // Core Authentication & Verification Helpers
     function isAuthenticated() {
       return request.auth != null;
     }
@@ -11,8 +11,9 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    // Requires cryptographically verified email address
     function isVerifiedUser() {
-      return isAuthenticated();
+      return isAuthenticated() && request.auth.token.email_verified == true;
     }
 
     function isValidId(id) {
@@ -27,9 +28,9 @@ service cloud.firestore {
       return resource.data;
     }
     
-    // Secure Profile Role Checking - Eager evaluation safe
+    // Server-Side Role Enforcement with Mandatory Email Verification
     function isAdmin() {
-      return isAuthenticated() && (
+      return isAuthenticated() && request.auth.token.email_verified == true && (
         ('role' in request.auth.token && request.auth.token.role in ['admin', 'super_admin']) || 
         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'none') in ['admin', 'super_admin']) ||
@@ -39,18 +40,10 @@ service cloud.firestore {
     }
     
     function isSuperAdmin() {
-      return isAuthenticated() && (
+      return isAuthenticated() && request.auth.token.email_verified == true && (
         ('role' in request.auth.token && request.auth.token.role == 'super_admin') || 
         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'none') == 'super_admin')
-      );
-    }
-
-    function isRole(targetRole) {
-      return isAuthenticated() && (
-        ('role' in request.auth.token && request.auth.token.role == targetRole) || 
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'none') == targetRole)
       );
     }
 
@@ -111,10 +104,10 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // Users Collection (RBAC Source of Truth)
+    // Users Collection (RBAC Source of Truth & Row-Level Security)
     match /users/{userId} {
-      allow get: if isAuthenticated() && (isOwner(userId) || isAdmin() || resource.data.role == 'admin' || resource.data.role == 'super_admin');
-      allow list: if isAuthenticated() && (isAdmin() || request.query.limit <= 100);
+      allow get: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
       allow create: if isVerifiedUser() && isOwner(userId) && 
                     incoming().keys().hasAll(['uid', 'email', 'fullName', 'role', 'accountType', 'isAdmin']) &&
                     isValidUser(incoming()) &&
@@ -131,17 +124,15 @@ service cloud.firestore {
       allow delete: if isSuperAdmin();
     }
 
-    // Projects / CRM / general protected collections
+    // Projects / CRM Collection (Row-Level Security)
     match /projects/{projectId} {
       allow get: if isAuthenticated() && (
         isAdmin() ||
-        resource.data.get('userId', '') == request.auth.uid || 
-        (request.auth.token.get('email', '') != '' && resource.data.get('email', '') == request.auth.token.email)
+        resource.data.userId == request.auth.uid
       );
       allow list: if isAuthenticated() && (
         isAdmin() || 
-        resource.data.userId == request.auth.uid ||
-        resource.data.email == request.auth.token.email
+        resource.data.userId == request.auth.uid
       );
       allow create: if isVerifiedUser() && (
         isAdmin() || 
@@ -162,8 +153,7 @@ service cloud.firestore {
       );
       allow delete: if isAuthenticated() && (
         isAdmin() ||
-        isOwner(resource.data.userId) ||
-        (request.auth.token.get('email', null) != null && resource.data.get('email', '') == request.auth.token.email)
+        isOwner(resource.data.userId)
       );
     }
     
@@ -241,7 +231,7 @@ service cloud.firestore {
       allow write: if isOwner(userId) || isAdmin();
     }
 
-    // Default deny
+    // Default deny for all unmatched paths
     match /{document=**} {
       allow read, write: if false;
     }
