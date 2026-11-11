@@ -4,7 +4,6 @@ import { Container } from "../../components/layout/Container";
 import { FadeUp } from "../../components/animations/FadeUp";
 import { CheckCircle2 } from "lucide-react";
 import { SEO } from "../../components/seo/SEO";
-import { Helmet } from "react-helmet-async";
 import { Breadcrumbs } from "../../components/ui/Breadcrumbs";
 
 const caseStudiesData: Record<string, any> = {

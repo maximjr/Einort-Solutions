@@ -14,12 +14,81 @@ export function ServicesPage() {
   const { serviceId } = useParams();
   const { t, i18n } = useTranslation("services");
   
+  const langPrefix = `/${i18n.resolvedLanguage || 'en'}`;
   const serviceConfig = serviceId ? getServiceById(serviceId) : undefined;
+
+  if (!serviceId) {
+    const catalogSchema = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "Einort Solutions Enterprise Services",
+      "itemListElement": servicesRegistry.map((s, idx) => ({
+        "@type": "ListItem",
+        "position": idx + 1,
+        "name": t(`items.${s.id}.title`),
+        "url": `${SITE_URL}${langPrefix}/services/${s.id}`
+      }))
+    });
+
+    return (
+      <main className="min-h-dvh pt-32 pb-24 relative z-10 selection:bg-primary selection:text-white">
+        <SEO schema={catalogSchema} />
+        <Container>
+          <nav className="mb-12">
+            <Breadcrumbs items={[{ label: t("ui.home", "Home"), href: "/" }, { label: t("ui.services", "Services") }]} />
+          </nav>
+          
+          <FadeUp>
+            <div className="max-w-3xl mb-16">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-4 inline-block">
+                {t("badge", "Core Capabilities")}
+              </span>
+              <h1 className="text-4xl md:text-6xl font-display font-medium text-white mb-6 leading-tight tracking-tight">
+                Our Digital Services & Enterprise Engineering
+              </h1>
+              <p className="text-xl text-text-muted leading-relaxed font-light">
+                We engineer custom web applications, bespoke ERP systems, mobile platforms, and high-performance digital growth solutions for forward-thinking enterprises in Cameroon and globally.
+              </p>
+            </div>
+          </FadeUp>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {servicesRegistry.map((service, idx) => (
+              <FadeUp key={service.id} delay={idx * 0.05}>
+                <Link
+                  to={`${langPrefix}/services/${service.id}`}
+                  className="group block h-full p-8 rounded-3xl bg-surface/40 border border-white/5 hover:border-primary/40 hover:bg-surface/70 transition-all duration-300"
+                >
+                  <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-6 text-primary group-hover:scale-105 group-hover:bg-primary/10 transition-all duration-300">
+                    {service.icon}
+                  </div>
+                  <h2 className="text-2xl font-display font-medium text-white mb-3 group-hover:text-primary transition-colors">
+                    {t(`items.${service.id}.title`)}
+                  </h2>
+                  <p className="text-text-muted text-sm leading-relaxed mb-6 font-light">
+                    {t(`items.${service.id}.valueProposition`)}
+                  </p>
+                  <div className="inline-flex items-center text-sm font-medium text-primary gap-2">
+                    <span>Learn More</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              </FadeUp>
+            ))}
+          </div>
+        </Container>
+      </main>
+    );
+  }
 
   if (!serviceConfig) {
     return (
-      <Container className="py-32 text-center h-[70vh] flex flex-col justify-center">
-        <h1 className="text-4xl text-white font-display">{t("ui.not_found")}</h1>
+      <Container className="py-32 text-center h-[70vh] flex flex-col justify-center items-center">
+        <h1 className="text-4xl text-white font-display mb-4">{t("ui.not_found")}</h1>
+        <p className="text-text-muted mb-8">The requested service could not be found or has been relocated.</p>
+        <Link to={`${langPrefix}/services`} className="inline-flex items-center px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 transition-colors">
+          View All Services
+        </Link>
       </Container>
     );
   }
@@ -66,8 +135,6 @@ export function ServicesPage() {
       "url": SITE_URL
     },
   });
-
-  const langPrefix = `/${i18n.resolvedLanguage || 'en'}`;
 
   return (
     <>
@@ -246,6 +313,10 @@ export function ServicesPage() {
                             <img 
                               src={project.image} 
                               alt={project.name} 
+                              loading="lazy"
+                              decoding="async"
+                              width="800"
+                              height="600"
                               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100"
                             />
                           </div>

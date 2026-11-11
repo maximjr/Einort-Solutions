@@ -21,6 +21,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { cn } from "../../lib/utils";
 import { useAuth } from "../../hooks/useAuth";
 import { ProjectOrchestrator } from "../services/projectOrchestrator";
+import { rateLimiter } from "../../lib/rateLimiter";
+import { sanitizeInputText } from "../../lib/sanitizer";
 
 import { useTranslation } from "react-i18next";
 
@@ -115,18 +117,24 @@ export function ContactForm() {
   };
 
   const onSubmit = async (data: ContactFormData) => {
+    const limit = rateLimiter.check('contact', data.email.toLowerCase());
+    if (!limit.allowed) {
+      setSubmitError(`Too many inquiries sent. Please wait ${Math.ceil(limit.resetTimeMs / 60000)} minute(s).`);
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError(null);
     try {
       const result = await ProjectOrchestrator.submitProject({
         userId: user?.uid || "anonymous",
-        email: data.email,
-        clientName: data.clientName,
-        company: data.company,
+        email: data.email.trim().toLowerCase(),
+        clientName: sanitizeInputText(data.clientName, 128),
+        company: sanitizeInputText(data.company, 128),
         industry: data.industry,
         projectType: data.projectType,
         selectedFeatures: data.selectedFeatures,
-        requirements: data.requirements,
+        requirements: sanitizeInputText(data.requirements || '', 2000),
         budget: data.budget,
         timeline: data.timeline,
         urgency: data.urgency,
@@ -134,6 +142,7 @@ export function ContactForm() {
       });
 
       if (result.success) {
+        rateLimiter.reset('contact', data.email.toLowerCase());
         setIsSuccess(true);
         reset();
         setStep(1);
@@ -156,12 +165,12 @@ export function ContactForm() {
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
           <FadeUp className="lg:col-span-5 pt-8">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-4">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-4">
               {t("project_discovery.badge")}
-            </h2>
-            <h3 className="text-4xl md:text-6xl font-display font-medium tracking-tighter text-white mb-6 leading-[1.1]">
+            </span>
+            <h2 className="text-4xl md:text-6xl font-display font-medium tracking-tighter text-white mb-6 leading-[1.1]">
               {t("project_discovery.title_part_1")} <br /> {t("project_discovery.title_part_2")}
-            </h3>
+            </h2>
             <p className="text-lg text-text-muted mb-10 leading-relaxed font-light">
               {t("project_discovery.description")}
             </p>

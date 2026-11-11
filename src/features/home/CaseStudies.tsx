@@ -2,11 +2,11 @@ import { Link } from "react-router-dom";
 import { Container } from "../../components/layout/Container";
 import { FadeUp } from "../../components/animations/FadeUp";
 import { ArrowRight, BarChart, Smartphone, Globe } from "lucide-react";
-
 import { useTranslation } from "react-i18next";
 
 export function CaseStudies() {
-  const { t } = useTranslation('case_studies');
+  const { t, i18n } = useTranslation('case_studies');
+  const langPrefix = `/${i18n.resolvedLanguage || 'en'}`;
 
   const studies = [
     {
@@ -28,14 +28,14 @@ export function CaseStudies() {
       <Container>
         <div className="flex flex-col gap-4 text-center mb-16 max-w-3xl mx-auto">
           <FadeUp>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
               {t("badge")}
-            </h2>
+            </span>
           </FadeUp>
           <FadeUp delay={0.1}>
-            <h3 className="text-4xl md:text-5xl font-display font-medium tracking-tight text-white leading-[1.1]">
+            <h2 className="text-4xl md:text-5xl font-display font-medium tracking-tight text-white leading-[1.1]">
               {t("title")}
-            </h3>
+            </h2>
           </FadeUp>
           <FadeUp delay={0.2}>
             <p className="text-lg text-text-muted font-light mt-4">
@@ -54,19 +54,19 @@ export function CaseStudies() {
                 <div className="text-[10px] font-bold tracking-[0.2em] uppercase text-primary/80 mb-3">
                   {t(`items.${study.id}.category`)}
                 </div>
-                <h4 className="text-2xl font-medium text-white mb-4">
+                <h3 className="text-2xl font-medium text-white mb-4">
                   {t(`items.${study.id}.title`)}
-                </h4>
+                </h3>
                 <p className="text-text-muted font-light leading-relaxed mb-8 flex-grow">
                   {t(`items.${study.id}.description`)}
                 </p>
                 <div className="mt-auto">
                   <Link
-                    to={`/case-studies/${study.id}`}
-                    className="inline-flex items-center text-sm font-bold tracking-[0.1em] text-white hover:text-primary transition-colors uppercase group-hover:gap-3 gap-2"
+                    to={`${langPrefix}/case-studies/${study.id}`}
+                    className="inline-flex items-center gap-2 text-sm font-medium text-white group-hover:text-primary transition-colors"
                   >
-                    {t("read_more")}
-                    <ArrowRight size={16} />
+                    {t("view_case_study")}
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </div>
               </div>

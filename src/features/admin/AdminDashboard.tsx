@@ -10,7 +10,6 @@ import React, { useEffect, useState, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { SEO } from "../../components/seo/SEO";
-import { Helmet } from "react-helmet-async";
 import { ProjectStatus } from "../../types";
 import {
   Users,

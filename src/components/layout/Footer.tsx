@@ -52,7 +52,7 @@ export function Footer() {
             <ul className="space-y-4 text-sm text-text-muted font-light">
               <li>
                 <Link
-                  to={`${langPrefix}/#services`}
+                  to={`${langPrefix}/services/websites-web-apps`}
                   className="hover:text-primary transition-colors"
                 >
                   {t("websites_web_apps")}
@@ -60,7 +60,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to={`${langPrefix}/#services`}
+                  to={`${langPrefix}/services/ui-ux-design`}
                   className="hover:text-primary transition-colors"
                 >
                   {t("ui_ux_design")}
@@ -68,7 +68,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to={`${langPrefix}/#services`}
+                  to={`${langPrefix}/services/erp-solutions`}
                   className="hover:text-primary transition-colors"
                 >
                   {t("erp_solutions")}
@@ -76,10 +76,18 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to={`${langPrefix}/#services`}
+                  to={`${langPrefix}/services/mobile-app-development`}
                   className="hover:text-primary transition-colors"
                 >
                   {t("mobile_app_development")}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={`${langPrefix}/services`}
+                  className="hover:text-primary transition-colors font-normal text-slate-300"
+                >
+                  {t("all_services", "All Services & Capabilities →")}
                 </Link>
               </li>
             </ul>
@@ -138,23 +146,23 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to={`${langPrefix}/#architecture`}
+                  to={`${langPrefix}/work`}
                   className="hover:text-primary transition-colors"
                 >
-                  {t("our_approach")}
+                  {t("case_studies_work", "Our Work & Case Studies")}
                 </Link>
               </li>
               <li>
                 <Link
-                  to={`${langPrefix}/#why-us`}
+                  to={`${langPrefix}/insights`}
                   className="hover:text-primary transition-colors"
                 >
-                  {t("why_einort")}
+                  {t("insights_blog", "Insights & Articles")}
                 </Link>
               </li>
               <li>
                 <Link
-                  to={`${langPrefix}/#contact`}
+                  to={`${langPrefix}/contact`}
                   className="hover:text-primary transition-colors"
                 >
                   {t("contact_us")}

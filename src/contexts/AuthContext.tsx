@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import type { User } from "firebase/auth";
+import { logger } from "../lib/logger";
 
 export interface UserData {
   uid: string;
@@ -83,18 +84,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ]) => {
             if (!isMounted) return;
 
-            console.log("[AuthProvider] Calling onAuthStateChanged.");
+            logger.debug("[AuthProvider] Calling onAuthStateChanged.");
             unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
               if (!isMounted) return;
               safeClearAuthTimeout();
 
               if (currentUser) {
-                console.log(`[AuthProvider] User logged in: ${currentUser.uid}`);
+                logger.debug("[AuthProvider] User session active");
                 setUser(currentUser);
                 setLoading(true);
 
                 safeSetAuthTimeout(() => {
-                  console.warn("[AuthProvider] User data fetch timeout.");
+                  logger.warn("[AuthProvider] User data fetch timeout.");
                   setLoading(false);
                 }, 10000);
 
@@ -109,19 +110,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                           { lastLogin: serverTimestamp() },
                           { merge: true },
                         ).catch((err) => {
-                           console.error("[AuthProvider] Failed to set lastLogin:", err);
+                           logger.error("[AuthProvider] Failed to set lastLogin:", err);
                         });
                       }
                     })
                     .catch((err) => {
-                       console.error("[AuthProvider] getDoc failed:", err);
+                       logger.error("[AuthProvider] getDoc failed:", err);
                     });
 
                   if (unsubscribeDoc) {
                     unsubscribeDoc();
                   }
 
-                  console.log(`[AuthProvider] Subscribing to user doc: ${currentUser.uid}`);
+                  logger.debug("[AuthProvider] Subscribing to user profile doc");
                   unsubscribeDoc = onSnapshot(
                     docRef,
                     (docSnap) => {
@@ -130,7 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                       clearTimeout(globalLoadingFailsafe);
 
                       if (docSnap.exists()) {
-                        console.log(`[AuthProvider] User doc fetched for: ${currentUser.uid}`);
+                        logger.debug("[AuthProvider] User profile doc synced");
                         const data = docSnap.data();
                         setUserData({
                           uid: docSnap.id,
@@ -152,7 +153,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                         } as UserData);
                         setLoading(false);
                       } else {
-                        console.log(`[AuthProvider] User doc does not exist for: ${currentUser.uid}`);
+                        logger.debug("[AuthProvider] User doc initializing");
                         const creationTime = currentUser.metadata.creationTime;
                         const isNewlyCreated =
                           creationTime &&
@@ -186,7 +187,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   }
                 }
               } else {
-                console.log("[AuthProvider] User not logged in, clearing state.");
+                logger.debug("[AuthProvider] User not logged in, clearing state.");
                 clearTimeout(globalLoadingFailsafe);
                 safeClearAuthTimeout();
                 setUser(null);
@@ -201,17 +202,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             });
           },
         ).catch(err => {
-            console.error("[AuthProvider] Failed to dynamically import firebase auth/firestore", err);
+            logger.error("[AuthProvider] Failed to dynamically import firebase auth/firestore", err);
             if (isMounted) setLoading(false);
         });
       })
       .catch((err) => {
-        console.warn("[AuthProvider] Failed to load Firebase", err);
+        logger.warn("[AuthProvider] Failed to load Firebase", err);
         if (isMounted) setLoading(false);
       });
 
     return () => {
-      console.log("[AuthProvider] Unmounting AuthProvider cleanup.");
+      logger.debug("[AuthProvider] Unmounting AuthProvider cleanup.");
       isMounted = false;
       safeClearAuthTimeout();
       clearTimeout(globalLoadingFailsafe);

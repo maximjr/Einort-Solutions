@@ -1,5 +1,4 @@
 import { SEO } from "../../components/seo/SEO";
-import { Helmet } from "react-helmet-async";
 import { FadeUp } from "../../components/animations/FadeUp";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";

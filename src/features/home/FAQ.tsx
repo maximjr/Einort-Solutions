@@ -57,12 +57,12 @@ export function FAQ() {
         <div className="max-w-4xl mx-auto">
           <FadeUp>
             <div className="flex flex-col gap-4 text-center mb-16">
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
                 {t("title")}
-              </h2>
-              <h3 className="text-4xl md:text-5xl font-display font-medium tracking-tight text-white leading-[1.1]">
+              </span>
+              <h2 className="text-4xl md:text-5xl font-display font-medium tracking-tight text-white leading-[1.1]">
                 {t("subtitle_1")} <br /> {t("subtitle_2")}
-              </h3>
+              </h2>
             </div>
           </FadeUp>
 
@@ -76,9 +76,9 @@ export function FAQ() {
                       className="w-full text-left px-6 py-6 flex items-center justify-between focus:outline-none"
                       onClick={() => toggleFAQ(index)}
                     >
-                      <span className="text-lg font-medium text-white pr-8">
+                      <h3 className="text-lg font-medium text-white pr-8">
                         {faq.question}
-                      </span>
+                      </h3>
                       <div
                         className={cn(
                           "w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 transition-transform duration-300",

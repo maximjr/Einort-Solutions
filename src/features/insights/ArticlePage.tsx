@@ -7,6 +7,7 @@ import { articles } from "./articlesData";
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { SITE_URL } from "../../constants/seo";
+import { sanitizeHtml } from "../../lib/sanitizer";
 
 export default function ArticlePage() {
   const { lang, articleSlug } = useParams();
@@ -73,7 +74,7 @@ export default function ArticlePage() {
               
               <div 
                 className="prose prose-invert prose-lg max-w-none prose-p:text-text-muted prose-headings:text-white prose-a:text-primary hover:prose-a:text-primary/80 prose-strong:text-white"
-                dangerouslySetInnerHTML={{ __html: article.content }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
               />
             </div>
           </FadeUp>

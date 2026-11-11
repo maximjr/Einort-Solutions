@@ -310,7 +310,17 @@ export default function App() {
                 />
                 <Route
                   path="services"
-                  element={<Navigate to="..#services" replace />}
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="min-h-screen bg-background flex items-center justify-center">
+                          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                      }
+                    >
+                      <ServicesPage />
+                    </Suspense>
+                  }
                 />
                 <Route
                   path="services/:serviceId"

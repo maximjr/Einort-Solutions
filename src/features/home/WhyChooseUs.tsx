@@ -32,12 +32,12 @@ export function WhyChooseUs() {
       <Container>
         <FadeUp>
           <div className="text-center max-w-3xl mx-auto mb-24">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-4">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-4">
               {t("why_choose_us.badge")}
-            </h2>
-            <h3 className="text-4xl md:text-5xl lg:text-6xl font-display font-medium tracking-tighter text-white mb-8 leading-[1.1]">
+            </span>
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-medium tracking-tighter text-white mb-8 leading-[1.1]">
               {t("why_choose_us.title_part_1")} <br className="hidden md:block" /> {t("why_choose_us.title_part_2")}
-            </h3>
+            </h2>
             <p className="text-xl text-text-muted font-light leading-relaxed">
               {t("why_choose_us.description")}
             </p>
@@ -52,9 +52,9 @@ export function WhyChooseUs() {
               </div>
               <div className="relative z-10 pt-6 border-t border-white/10 group-hover:border-primary/50 transition-colors duration-500">
                 <div className="absolute top-0 left-0 w-0 h-px bg-gradient-to-r from-primary to-transparent group-hover:w-full transition-all duration-1000 ease-out"></div>
-                <h4 className="text-2xl font-display font-medium text-white mb-4 tracking-wide">
+                <h3 className="text-2xl font-display font-medium text-white mb-4 tracking-wide">
                   {t(`why_choose_us.reasons.${reason.key}.title`)}
-                </h4>
+                </h3>
                 <p className="text-text-muted leading-relaxed font-light text-[15px]">
                   {t(`why_choose_us.reasons.${reason.key}.description`)}
                 </p>

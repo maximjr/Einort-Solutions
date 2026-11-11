@@ -59,12 +59,12 @@ export function Services() {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-6">
           <FadeUp>
             <div className="flex flex-col gap-4">
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
                 {t("badge")}
-              </h2>
-              <h3 className="text-4xl md:text-6xl font-display font-medium tracking-tight text-white max-w-2xl leading-[1.1]">
+              </span>
+              <h2 className="text-4xl md:text-6xl font-display font-medium tracking-tight text-white max-w-2xl leading-[1.1]">
                 {t("title_part_1")} <br /> {t("title_part_2")}
-              </h3>
+              </h2>
             </div>
           </FadeUp>
           <FadeUp delay={0.1}>

@@ -27,7 +27,6 @@ import {
 } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { SEO } from "../../components/seo/SEO";
-import { Helmet } from "react-helmet-async";
 
 import { useTranslation } from "react-i18next";
 

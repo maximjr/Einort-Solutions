@@ -19,12 +19,12 @@ export function Testimonials() {
         <FadeUp className="mb-20">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-10">
             <div>
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-4">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-4">
                 {t("testimonials.badge")}
-              </h2>
-              <h3 className="text-4xl md:text-5xl lg:text-6xl font-display font-medium tracking-tight text-white max-w-2xl leading-[1.1]">
+              </span>
+              <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-medium tracking-tight text-white max-w-2xl leading-[1.1]">
                 {t("testimonials.title_part_1")} <br /> {t("testimonials.title_part_2")}
-              </h3>
+              </h2>
             </div>
           </div>
         </FadeUp>

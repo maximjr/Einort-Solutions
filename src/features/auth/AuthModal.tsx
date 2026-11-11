@@ -9,6 +9,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile,
+  sendEmailVerification,
 } from "firebase/auth";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase";
@@ -16,6 +17,7 @@ import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { Logo } from "../../components/ui/Logo";
 import { useNavigate } from "react-router-dom";
+import { rateLimiter } from "../../lib/rateLimiter";
 
 import { useEffect } from "react";
 import { useScrollLock } from "../../hooks/useScrollLock";
@@ -52,7 +54,7 @@ export function AuthModal({
 
   const loginSchema = useMemo(() => z.object({
     email: z.string().email(t("validation.email_invalid")),
-    password: z.string().min(6, t("validation.password_min")),
+    password: z.string().min(8, t("validation.password_min", "Password must be at least 8 characters")),
   }), [t]);
 
   const registerSchema = useMemo(() => z
@@ -60,8 +62,8 @@ export function AuthModal({
       name: z.string().min(2, t("validation.name_required")),
       email: z.string().email(t("validation.email_invalid")),
       phone: z.string().min(5, t("validation.phone_required")),
-      password: z.string().min(6, t("validation.password_min")),
-      repeatPassword: z.string().min(6, t("validation.password_min")),
+      password: z.string().min(8, t("validation.password_min", "Password must be at least 8 characters")),
+      repeatPassword: z.string().min(8, t("validation.password_min", "Password must be at least 8 characters")),
     })
     .refine((data) => data.password === data.repeatPassword, {
       message: t("validation.passwords_match"),
@@ -155,6 +157,13 @@ export function AuthModal({
       setErrorStatus(t("login.status.offline"));
       return;
     }
+
+    const limit = rateLimiter.check('login', data.email.toLowerCase());
+    if (!limit.allowed) {
+      setErrorStatus(`Too many login attempts. Please wait ${Math.ceil(limit.resetTimeMs / 60000)} minute(s).`);
+      return;
+    }
+
     setIsLoading(true);
     setErrorStatus(null);
     setSuccessStatus(null);
@@ -164,6 +173,7 @@ export function AuthModal({
         data.email,
         data.password,
       );
+      rateLimiter.reset('login', data.email.toLowerCase());
       setSuccessStatus(t("login.status.verifying"));
       await redirectUser(cred.user.uid, {
         email: data.email,
@@ -193,6 +203,13 @@ export function AuthModal({
 
   const onRegister = async (data: RegisterData) => {
     if (!auth || !db) return;
+
+    const limit = rateLimiter.check('register', data.email.toLowerCase());
+    if (!limit.allowed) {
+      setErrorStatus(`Too many registration attempts. Please wait ${Math.ceil(limit.resetTimeMs / 60000)} minute(s).`);
+      return;
+    }
+
     setIsLoading(true);
     setErrorStatus(null);
     setSuccessStatus(null);
@@ -205,6 +222,9 @@ export function AuthModal({
 
       const user = userCredential.user;
       await updateProfile(user, { displayName: data.name });
+
+      // Automatically dispatch verification email for new account
+      sendEmailVerification(user).catch(() => {});
 
       // Force token refresh to avoid permission denied race condition in Firestore
       await user.getIdToken(true);
@@ -224,6 +244,7 @@ export function AuthModal({
         profileCompleted: true,
       });
 
+      rateLimiter.reset('register', data.email.toLowerCase());
       setSuccessStatus(t("register.status.success"));
       await redirectUser(user.uid, {
         email: data.email,

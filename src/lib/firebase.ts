@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
-import { getAuth, Auth } from "firebase/auth";
+import { getAuth, Auth, setPersistence, browserSessionPersistence } from "firebase/auth";
 import { getFirestore, initializeFirestore, Firestore, setLogLevel } from "firebase/firestore";
 import { getAnalytics, Analytics, isSupported } from "firebase/analytics";
 
@@ -26,10 +26,13 @@ try {
   if (!getApps().length) {
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
+    // Enforce session persistence to keep auth tokens out of permanent localStorage
+    setPersistence(auth, browserSessionPersistence).catch(() => {});
     db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
   } else {
     app = getApp();
     auth = getAuth(app);
+    setPersistence(auth, browserSessionPersistence).catch(() => {});
     db = getFirestore(app);
   }
   

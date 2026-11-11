@@ -9,6 +9,8 @@ import { useAuth } from "../../hooks/useAuth";
 // import { messageService } from "../../services/admin/messageService";
 import { auth } from "../../lib/firebase";
 import { signInAnonymously } from "firebase/auth";
+import { rateLimiter } from "../../lib/rateLimiter";
+import { sanitizeInputText } from "../../lib/sanitizer";
 
 export function ContactUs() {
   const { t } = useTranslation(['contact', 'forms', 'errors']);
@@ -19,10 +21,19 @@ export function ContactUs() {
   const [isSuccess, setIsSuccess] = useState(false);
   const { user } = useAuth();
 
+  const [rateLimitError, setRateLimitError] = useState<string | null>(null);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;
 
+    const limit = rateLimiter.check('contact', email.trim().toLowerCase());
+    if (!limit.allowed) {
+      setRateLimitError(`Rate limit exceeded. Please wait ${Math.ceil(limit.resetTimeMs / 60000)} minute(s).`);
+      return;
+    }
+
+    setRateLimitError(null);
     setIsSubmitting(true);
     try {
       let currentUser = user;
@@ -40,7 +51,15 @@ export function ContactUs() {
           superAdminId,
         );
 
-        const fullMessage = t('contact:message_template', { name, email, message });
+        const cleanName = sanitizeInputText(name, 100);
+        const cleanEmail = sanitizeInputText(email, 100);
+        const cleanMessage = sanitizeInputText(message, 3000);
+
+        const fullMessage = t('contact:message_template', { 
+          name: cleanName, 
+          email: cleanEmail, 
+          message: cleanMessage 
+        });
 
         await messageService.sendMessage(
           conversationId,
@@ -50,6 +69,7 @@ export function ContactUs() {
         );
       }
 
+      rateLimiter.reset('contact', email.trim().toLowerCase());
       setIsSuccess(true);
       setName("");
       setEmail("");
@@ -73,12 +93,12 @@ export function ContactUs() {
         <div className="max-w-3xl mx-auto">
           <FadeUp>
             <div className="flex flex-col gap-4 text-center mb-12">
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
                 {t('contact:badge')}
-              </h2>
-              <h3 className="text-4xl md:text-5xl font-display font-medium tracking-tight text-white leading-[1.1]">
+              </span>
+              <h2 className="text-4xl md:text-5xl font-display font-medium tracking-tight text-white leading-[1.1]">
                 {t('contact:title')}
-              </h3>
+              </h2>
               <p className="text-lg text-text-muted mt-4 font-light">
                 {t('contact:description')}
               </p>
@@ -92,9 +112,9 @@ export function ContactUs() {
                   <div className="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6">
                     <CheckCircle2 size={40} className="text-primary" />
                   </div>
-                  <h4 className="text-2xl font-medium text-white mb-4">
+                  <h3 className="text-2xl font-medium text-white mb-4">
                     {t('contact:success.title')}
-                  </h4>
+                  </h3>
                   <p className="text-text-muted">
                     {t('contact:success.message', { name: name || "for reaching out" })}
                   </p>
@@ -164,6 +184,12 @@ export function ContactUs() {
                       disabled={isSubmitting}
                     ></textarea>
                   </div>
+
+                  {rateLimitError && (
+                    <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-400">
+                      {rateLimitError}
+                    </div>
+                  )}
 
                   <Button
                     type="submit"

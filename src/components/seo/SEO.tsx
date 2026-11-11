@@ -9,6 +9,7 @@ interface SEOProps {
   title?: string;
   description?: string;
   canonical?: string;
+  image?: string;
   schema?: string;
   lang?: string;
 }
@@ -17,6 +18,7 @@ export function SEO({
   title,
   description,
   canonical,
+  image,
   schema,
   lang = "en",
 }: SEOProps = {}) {
@@ -58,6 +60,11 @@ export function SEO({
         return {
           title: t("services_index.title"),
           description: t("services_index.description"),
+        };
+      case "/work":
+        return {
+          title: "Our Work & Case Studies | EINORT Solutions",
+          description: "Explore EINORT Solutions' portfolio of successful digital transformations, custom software, and ERP implementations for businesses in Cameroon and Africa.",
         };
       case "/insights":
         return {
@@ -130,6 +137,8 @@ export function SEO({
   
   const metaTitle = title || routeConfig.title;
   const metaDescription = description || routeConfig.description;
+  const metaImage = image || `${SITE_URL}/og-image.png`;
+  const googleVerification = import.meta.env.VITE_GOOGLE_SITE_VERIFICATION || "";
 
   const breadcrumbs = useMemo(() => {
     const paths = location.pathname.split("/").filter(Boolean);
@@ -138,7 +147,7 @@ export function SEO({
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "${SITE_URL}/",
+        "item": `${SITE_URL}/`,
       },
     ];
 
@@ -206,17 +215,36 @@ export function SEO({
       <meta name="description" content={metaDescription} />
       <meta name="keywords" content={SEO_CONFIG.keywords} />
       
+      {/* Explicit Indexing Robots Directives */}
+      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+      <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+      
+      {/* Google Search Console Verification */}
+      {googleVerification && (
+        <meta name="google-site-verification" content={googleVerification} />
+      )}
+      
       {/* Open Graph */}
       <meta property="og:type" content={SEO_CONFIG.openGraph.type} />
       <meta property="og:title" content={metaTitle} />
       <meta property="og:description" content={metaDescription} />
       <meta property="og:url" content={url} />
       <meta property="og:site_name" content={SEO_CONFIG.openGraph.siteName} />
+      <meta property="og:image" content={metaImage} />
+      <meta property="og:image:secure_url" content={metaImage} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={metaTitle} />
+      <meta property="og:image:type" content="image/png" />
+      <meta property="og:locale" content={currentLang === "fr" ? "fr_FR" : "en_US"} />
+      <meta property="og:locale:alternate" content={currentLang === "fr" ? "en_US" : "fr_FR"} />
 
       {/* Twitter */}
       <meta name="twitter:card" content={SEO_CONFIG.twitter.cardType} />
       <meta name="twitter:title" content={metaTitle} />
       <meta name="twitter:description" content={metaDescription} />
+      <meta name="twitter:image" content={metaImage} />
+      <meta name="twitter:image:alt" content={metaTitle} />
 
       {/* Canonical and Multilingual SEO */}
       <link rel="canonical" href={url} />

@@ -97,12 +97,12 @@ export function ERP() {
 
           <div className="space-y-10 pl-0 lg:pl-10">
             <FadeUp delay={0.1}>
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-4">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-4">
                 {t("erp.badge")}
-              </h2>
-              <h3 className="text-4xl md:text-5xl lg:text-6xl font-display font-medium tracking-tight text-white mb-6 leading-[1.1]">
+              </span>
+              <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-medium tracking-tight text-white mb-6 leading-[1.1]">
                 {t("erp.title_part_1")} <br /> {t("erp.title_part_2")}
-              </h3>
+              </h2>
               <p className="text-xl text-text-muted leading-relaxed font-light">
                 {t("erp.description")}
               </p>

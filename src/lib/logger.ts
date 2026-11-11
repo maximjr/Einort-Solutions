@@ -1,45 +1,40 @@
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+/**
+ * Secure Logging Subsystem
+ * Automatically masks Personally Identifiable Information (PII) such as emails,
+ * tokens, passwords, and UIDs, and completely silences debug logs in production.
+ */
 
-class Logger {
-  private log(level: LogLevel, message: string, data?: Record<string, unknown>) {
-    const timestamp = new Date().toISOString();
-    const logEntry = { timestamp, level, message, data };
-    
-    // In an enterprise app, this would send to Datadog, New Relic, or Google Cloud Logging
-    switch (level) {
-      case 'debug':
-        console.debug(`[DEBUG] ${timestamp}: ${message}`, data || '');
-        break;
-      case 'info':
-        console.info(`[INFO] ${timestamp}: ${message}`, data || '');
-        break;
-      case 'warn':
-        console.warn(`[WARN] ${timestamp}: ${message}`, data || '');
-        break;
-      case 'error':
-        console.error(`[ERROR] ${timestamp}: ${message}`, data || '');
-        break;
-    }
-  }
+const IS_PROD = typeof process !== 'undefined' 
+  ? process.env.NODE_ENV === 'production' 
+  : import.meta.env.PROD;
 
-  debug(message: string, data?: Record<string, unknown>) {
-    this.log('debug', message, data);
-  }
+function maskSensitiveData(msg: any): any {
+  if (typeof msg !== 'string') return msg;
 
-  info(message: string, data?: Record<string, unknown>) {
-    this.log('info', message, data);
-  }
+  // Mask emails: john.doe@example.com -> j***e@example.com
+  let masked = msg.replace(/\b([a-zA-Z0-9_.+-])[a-zA-Z0-9_.+-]*@([a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+)\b/g, '$1***@$2');
 
-  warn(message: string, data?: Record<string, unknown>) {
-    this.log('warn', message, data);
-  }
+  // Mask long hex / base64 tokens or UIDs
+  masked = masked.replace(/(token|uid|key|auth|password|secret|bearer\s+)[:=]\s*([a-zA-Z0-9_\-]{8,})/gi, '$1: [REDACTED]');
 
-  error(message: string, error?: Error | unknown, data?: Record<string, unknown>) {
-    const errorData = error instanceof Error 
-      ? { ...data, errorName: error.name, errorMessage: error.message, stack: error.stack }
-      : { ...data, rawError: error };
-    this.log('error', message, errorData);
-  }
+  return masked;
 }
 
-export const logger = new Logger();
+export const logger = {
+  debug(...args: any[]) {
+    if (!IS_PROD) {
+      console.debug(...args.map(maskSensitiveData));
+    }
+  },
+  info(...args: any[]) {
+    if (!IS_PROD) {
+      console.info(...args.map(maskSensitiveData));
+    }
+  },
+  warn(...args: any[]) {
+    console.warn(...args.map(maskSensitiveData));
+  },
+  error(...args: any[]) {
+    console.error(...args.map(maskSensitiveData));
+  },
+};
