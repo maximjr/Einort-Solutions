@@ -1,0 +1,498 @@
+import { COPY, LANGS, type FeatureId, type Lang, type ShotId } from './content.ts';
+import { ERP_MENU, ROLE_MENUS, type RoleCode } from './erp-menu.ts';
+import { ICONS, type Icon } from './icons.ts';
+import { digits, type Links } from './links.ts';
+import { PLANS, formatXaf, yearlyXaf } from './plans.ts';
+
+/** Escapes text for HTML element content and double-quoted attribute values. */
+export function esc(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** French typography: a non-breaking space before ? ! : ; so they never start a line. */
+export function frenchSpaces(text: string): string {
+  return text.replace(/ ([?!:;])/g, ' $1');
+}
+
+/** Path of a language's page on the site. */
+export function pagePath(lang: Lang): string {
+  return `/${lang}/`;
+}
+
+function icon(name: Icon, size = 20, cls = 'icon'): string {
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+}
+
+/**
+ * Real screenshots of the ERP, taken from the demo shop in each language (fictional demo data).
+ * Each lists the widths it was exported at and the size of the largest one.
+ */
+export const SHOTS: Record<ShotId, { widths: readonly number[]; w: number; h: number }> = {
+  dashboard: { widths: [900, 1600], w: 1600, h: 1000 },
+  pos: { widths: [680, 1200], w: 1200, h: 947 },
+  inventory: { widths: [640, 1100], w: 1100, h: 724 },
+  reports: { widths: [640, 1100], w: 1100, h: 555 },
+  customers: { widths: [900], w: 900, h: 316 },
+  cart: { widths: [560], w: 560, h: 739 },
+  alerts: { widths: [560], w: 560, h: 294 },
+  mpos: { widths: [600], w: 600, h: 1128 },
+};
+
+export function shotFile(lang: Lang, id: ShotId, width: number): string {
+  return `/assets/shots/${lang}-${id}-${width}.webp`;
+}
+
+interface ShotOptions {
+  readonly sizes: string;
+  readonly eager?: boolean;
+  readonly priority?: boolean;
+}
+
+function shot(lang: Lang, id: ShotId, alt: string, o: ShotOptions): string {
+  const s = SHOTS[id];
+  const largest = s.widths[s.widths.length - 1] ?? s.w;
+  const srcset = s.widths.map((w) => `${shotFile(lang, id, w)} ${w}w`).join(', ');
+  const loading = o.eager ? 'eager' : 'lazy';
+  const priority = o.priority ? ' fetchpriority="high"' : '';
+  return `<img src="${shotFile(lang, id, largest)}" srcset="${srcset}" sizes="${o.sizes}" width="${s.w}" height="${s.h}" alt="${esc(lang === 'fr' ? frenchSpaces(alt) : alt)}" loading="${loading}" decoding="async"${priority}>`;
+}
+
+const FEATURE_ICON: Record<FeatureId, Icon> = {
+  till: 'cart',
+  stock: 'boxes',
+  purchases: 'truck',
+  customers: 'contact',
+  expenses: 'wallet',
+  reports: 'chart',
+};
+
+/** Which real screenshot illustrates a feature tile; the others carry their icon only. */
+const FEATURE_SHOT: Partial<Record<FeatureId, { id: ShotId; sizes: string }>> = {
+  till: { id: 'pos', sizes: '(max-width: 899px) 92vw, 680px' },
+  stock: { id: 'alerts', sizes: '(max-width: 899px) 92vw, 460px' },
+  reports: { id: 'reports', sizes: '(max-width: 899px) 92vw, 640px' },
+  customers: { id: 'customers', sizes: '(max-width: 899px) 92vw, 560px' },
+};
+
+function jsonLd(lang: Lang, links: Links): string {
+  const t = COPY[lang];
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${links.site}/#org`,
+        name: 'EINORT SOLUTIONS',
+        url: links.site,
+        logo: `${links.site}/logo.png`,
+        email: links.email,
+        telephone: `+${digits(links.phone)}`,
+        areaServed: 'CM',
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'EINORT ERP',
+        url: links.site + pagePath(lang),
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        inLanguage: ['fr', 'en'],
+        description: t.description,
+        publisher: { '@id': `${links.site}/#org` },
+        offers: PLANS.map((p) => ({
+          '@type': 'Offer',
+          name: p.name,
+          price: String(p.monthlyXaf),
+          priceCurrency: 'XAF',
+          priceSpecification: {
+            '@type': 'UnitPriceSpecification',
+            price: String(p.monthlyXaf),
+            priceCurrency: 'XAF',
+            unitCode: 'MON',
+          },
+        })),
+      },
+    ],
+  };
+  // JSON inside <script>: escape < so no text can close the element.
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+export function renderPage(lang: Lang, links: Links): string {
+  const t = COPY[lang];
+  // Page text, escaped; in French the space before ? ! : ; never breaks.
+  const tx = (text: string) => esc(lang === 'fr' ? frenchSpaces(text) : text);
+  const url = links.site + pagePath(lang);
+  const ogImage = `${links.site}/assets/og-${lang}.png`;
+  const demoHost = new URL(links.demo).host;
+  const tel = `tel:+${digits(links.phone)}`;
+  const wa = `https://wa.me/${digits(links.whatsapp)}`;
+  const mail = `mailto:${esc(links.email)}`;
+  const fromPrice = formatXaf(PLANS[0]?.monthlyXaf ?? 0, lang);
+
+  const alternates = LANGS.map(
+    (l) => `<link rel="alternate" hreflang="${l}" href="${esc(links.site + pagePath(l))}">`,
+  ).join('\n');
+
+  const langName: Record<Lang, string> = { fr: 'Français', en: 'English' };
+  const langSwitch = (cls: string) =>
+    `<ul class="${cls}" aria-label="${tx(t.languageLabel)}">${LANGS.map(
+      (l) =>
+        `<li><a href="${pagePath(l)}" hreflang="${l}" lang="${l}" title="${langName[l]}"${l === lang ? ' aria-current="page"' : ''}>${l.toUpperCase()}</a></li>`,
+    ).join('')}</ul>`;
+
+  const navLinks = `<a href="#features">${tx(t.nav.features)}</a>
+<a href="#offline">${tx(t.nav.offline)}</a>
+<a href="#prices">${tx(t.nav.prices)}</a>
+<a href="#questions">${tx(t.nav.questions)}</a>`;
+
+  // Hero
+  const facts = t.hero
+    .facts(fromPrice)
+    .map((f) => `<li>${icon('check', 16)}<span>${tx(f)}</span></li>`)
+    .join('');
+
+  // Features: a bento of six different tiles.
+  const features = t.features.items
+    .map((f) => {
+      const s = FEATURE_SHOT[f.id];
+      const media = s
+        ? `<div class="tile-shot">${shot(lang, s.id, t.shots[s.id], { sizes: s.sizes })}</div>`
+        : '';
+      return `<li class="tile tile-${f.id}${s ? ' has-shot' : ''}" data-reveal>
+<div class="tile-text"><span class="tile-icon">${icon(FEATURE_ICON[f.id], 22)}</span><h3>${tx(f.title)}</h3><p>${tx(f.text)}</p></div>
+${media}</li>`;
+    })
+    .join('\n');
+
+  // Offline
+  const steps = (items: readonly string[]) => items.map((s) => `<li>${tx(s)}</li>`).join('');
+  const sales = [1, 2, 3];
+  const queue = sales
+    .map(
+      (n) => `<li class="token" data-token>${icon('receipt', 14)}${tx(t.offline.sale)} ${n}</li>`,
+    )
+    .join('');
+  const synced = sales
+    .map((n) => `<li class="done" data-done>${icon('check', 14)}${tx(t.offline.sale)} ${n}</li>`)
+    .join('');
+
+  // Roles: the ERP's own side menu, as each default role sees it.
+  const roleTabs = t.roles.items
+    .map(
+      (r, i) =>
+        `<button type="button" class="role-tab" role="tab" id="tab-${r.code}" aria-controls="panel-${r.code}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span>${tx(r.name)}</span><span class="role-count" aria-hidden="true">${ROLE_MENUS[r.code].length}</span></button>`,
+    )
+    .join('');
+  const menuFor = (code: RoleCode) =>
+    ERP_MENU.map((section) => {
+      const items = section.items.filter((i) => ROLE_MENUS[code].includes(i.path));
+      if (items.length === 0) return '';
+      return `<li><p class="erp-group">${tx(section[lang])}</p><ul>${items
+        .map((i) => `<li>${icon(i.icon, 16)}<span>${tx(i[lang])}</span></li>`)
+        .join('')}</ul></li>`;
+    }).join('');
+  const rolePanels = t.roles.items
+    .map(
+      (r, i) =>
+        `<div class="role-panel${i === 0 ? ' is-active' : ''}" role="tabpanel" id="panel-${r.code}" aria-labelledby="tab-${r.code}" tabindex="0">
+<div class="role-head"><h3>${tx(r.name)}</h3><p>${tx(r.text)}</p></div>
+<div class="erp-side">
+<p class="erp-brand"><img src="/logo.png" alt="" width="22" height="22" loading="lazy"><span>EINORT</span><span class="erp-caption">${tx(t.roles.menuTitle)}</span></p>
+<ul class="erp-menu">${menuFor(r.code)}</ul>
+</div>
+</div>`,
+    )
+    .join('\n');
+
+  // Prices
+  const plans = PLANS.map((p, i) => {
+    const m = formatXaf(p.monthlyXaf, lang);
+    const y = formatXaf(yearlyXaf(p), lang);
+    const featured = i === 1;
+    return `<li class="plan${featured ? ' plan-featured' : ''}" data-reveal>
+<h3>${tx(p.name)}</h3>
+<p class="price"><span class="amount" data-m="${esc(m)}" data-y="${esc(y)}">${esc(m)}</span> <span class="unit" data-m="${tx(t.prices.perMonth)}" data-y="${tx(t.prices.perYearUnit)}">${tx(t.prices.perMonth)}</span></p>
+<p class="price-alt" data-m="${tx(t.prices.perYear(y))}" data-y="${tx(t.prices.yearlyNote)}">${tx(t.prices.perYear(y))}</p>
+<ul class="plan-rows">
+<li>${icon('users', 18)}<span>${tx(t.prices.users(p.users))}</span></li>
+<li>${icon('store', 18)}<span>${tx(t.prices.shops(p.shops))}</span></li>
+<li>${icon('package', 18)}<span>${tx(t.prices.unlimited)}</span></li>
+</ul>
+<a class="btn ${featured ? 'btn-primary' : 'btn-outline'}" href="#contact">${tx(t.prices.cta)}</a>
+</li>`;
+  }).join('\n');
+
+  // FAQ
+  const faq = t.faq.items
+    .map(
+      (item, i) =>
+        `<details${i === 0 ? ' open' : ''}><summary><span>${tx(item.q)}</span>${icon('chevronDown', 20, 'icon chev')}</summary><div class="answer"><p>${tx(item.a)}</p></div></details>`,
+    )
+    .join('\n');
+
+  const way = (w: (typeof t.ways)['online'], href: string, ic: Icon, cls: string) =>
+    `<li class="way ${cls}" data-reveal>
+<span class="way-icon">${icon(ic, 24)}</span>
+<p class="way-key">${tx(w.key)}</p>
+<h3>${tx(w.title)}</h3>
+<p>${tx(w.text)}</p>
+<a class="text-link" href="${href}">${tx(w.link)}</a>
+</li>`;
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${tx(t.htmlTitle)}</title>
+<meta name="description" content="${tx(t.description)}">
+<link rel="canonical" href="${esc(url)}">
+${alternates}
+<link rel="alternate" hreflang="x-default" href="${esc(links.site + pagePath('fr'))}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EINORT ERP">
+<meta property="og:title" content="${tx(t.htmlTitle)}">
+<meta property="og:description" content="${tx(t.description)}">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:locale" content="${lang === 'fr' ? 'fr_CM' : 'en_CM'}">
+<meta property="og:locale:alternate" content="${lang === 'fr' ? 'en_CM' : 'fr_CM'}">
+<meta property="og:image" content="${esc(ogImage)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${tx(t.ogAlt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d1a">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/js/gsap.min.js" defer></script>
+<script src="/assets/js/ScrollTrigger.min.js" defer></script>
+<script src="/assets/js/site.js" defer></script>
+<script type="application/ld+json">${jsonLd(lang, links)}</script>
+</head>
+<body>
+<a class="skip" href="#main">${tx(t.skip)}</a>
+<header class="top" data-header>
+<div class="wrap top-row">
+<a class="brand" href="${pagePath(lang)}"><span class="mark"><img src="/logo.png" alt="" width="28" height="28"></span><span>EINORT ERP</span></a>
+<nav aria-label="${tx(t.menuLabel)}" class="menu" id="site-menu" data-menu>
+<div class="menu-links">
+${navLinks}
+</div>
+<div class="menu-extra">
+${langSwitch('lang lang-menu')}
+<a class="btn btn-ghost-dark" href="${esc(links.signIn)}">${tx(t.signIn)}</a>
+</div>
+</nav>
+<div class="actions">
+${langSwitch('lang lang-top')}
+<a class="btn btn-ghost-dark top-signin" href="${esc(links.signIn)}">${tx(t.signIn)}</a>
+<a class="btn btn-primary top-demo" href="${esc(links.demo)}">${tx(t.tryDemo)}</a>
+<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu" data-menu-btn data-open="${tx(t.menuOpen)}" data-close="${tx(t.menuClose)}" aria-label="${tx(t.menuOpen)}">${icon('menu', 22, 'icon i-open')}${icon('x', 22, 'icon i-close')}</button>
+</div>
+</div>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+<div class="hero-sky" aria-hidden="true"></div>
+<div class="wrap hero-copy">
+<p class="eyebrow" data-enter>${icon('store', 16)}<span>${tx(t.hero.eyebrow)}</span></p>
+<h1 id="hero-title" data-enter>${tx(t.hero.title)}</h1>
+<p class="lead" data-enter>${tx(t.hero.lead)}</p>
+<div class="cta-row" data-enter>
+<a class="btn btn-primary btn-lg" href="${esc(links.demo)}">${tx(t.tryDemo)}</a>
+<a class="btn btn-ghost-dark btn-lg" href="#contact">${tx(t.contactUs)}</a>
+</div>
+<ul class="facts" aria-label="${tx(t.hero.factsLabel)}" data-enter>${facts}</ul>
+<p class="note" data-enter>${tx(t.hero.trialNote)}</p>
+</div>
+<div class="wrap stage-wrap">
+<div class="stage" data-stage>
+<div class="stage-glow" aria-hidden="true"></div>
+<div class="frame" data-frame>
+<div class="frame-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="frame-url">${icon('lock', 12)}${esc(demoHost)}</span></div>
+${shot(lang, 'dashboard', t.shots.dashboard, { sizes: '(max-width: 719px) 1px, (max-width: 1279px) 92vw, 1160px', eager: true, priority: true })}
+</div>
+<div class="float float-cart" data-float>${shot(lang, 'cart', t.shots.cart, { sizes: '280px' })}</div>
+<div class="float float-alerts" data-float>${shot(lang, 'alerts', t.shots.alerts, { sizes: '300px' })}</div>
+<div class="phone" data-phone>${shot(lang, 'mpos', t.shots.mpos, { sizes: '(max-width: 719px) 300px, 1px', eager: true })}</div>
+</div>
+</div>
+</section>
+
+<section id="features" class="section features" aria-labelledby="features-title">
+<div class="wrap">
+<div class="section-head">
+<h2 id="features-title">${tx(t.features.title)}</h2>
+<p class="section-lead">${tx(t.features.lead)}</p>
+</div>
+<ul class="bento">
+${features}
+</ul>
+</div>
+</section>
+
+<section id="offline" class="section offline" aria-labelledby="offline-title">
+<div class="wrap offline-grid">
+<div class="offline-copy">
+<h2 id="offline-title">${tx(t.offline.title)}</h2>
+<p class="section-lead">${tx(t.offline.text)}</p>
+<ol class="steps">${steps(t.offline.steps)}</ol>
+</div>
+<div class="sync" data-sync>
+<div class="sync-node sync-device">
+<p class="sync-label">${icon('smartphone', 18)}<span>${tx(t.offline.device)}</span></p>
+<p class="status" data-status data-online="${tx(t.offline.online)}" data-offline="${tx(t.offline.offline)}">${icon('wifi', 14, 'icon s-on')}${icon('wifiOff', 14, 'icon s-off')}<span>${tx(t.offline.online)}</span></p>
+</div>
+<div class="sync-node sync-queue">
+<p class="sync-label">${icon('database', 18)}<span>${tx(t.offline.queue)}</span></p>
+<ul class="tokens">${queue}</ul>
+</div>
+<div class="sync-line" aria-hidden="true"><span class="pulse" data-pulse></span></div>
+<div class="sync-node sync-server">
+<p class="sync-label">${icon('server', 18)}<span>${tx(t.offline.server)}</span></p>
+<ul class="tokens tokens-done">${synced}</ul>
+<p class="sync-ok" data-ok>${icon('refresh', 14)}<span>${tx(t.offline.synced)}</span></p>
+</div>
+<button type="button" class="replay" data-replay>${icon('refresh', 16)}<span>${tx(t.offline.replay)}</span></button>
+</div>
+</div>
+</section>
+
+<section id="roles" class="section roles" aria-labelledby="roles-title">
+<div class="wrap">
+<div class="section-head">
+<h2 id="roles-title">${tx(t.roles.title)}</h2>
+<p class="section-lead">${tx(t.roles.lead)}</p>
+</div>
+<div class="roles-ui" data-tabs>
+<div class="role-tabs" role="tablist" aria-label="${tx(t.roles.tabsLabel)}">${roleTabs}</div>
+<div class="role-panels">
+${rolePanels}
+</div>
+</div>
+<p class="roles-note">${icon('shieldCheck', 18)}<span>${tx(t.roles.note)}</span></p>
+</div>
+</section>
+
+<section id="prices" class="section prices" aria-labelledby="prices-title">
+<div class="wrap">
+<div class="section-head section-head-center">
+<h2 id="prices-title">${tx(t.prices.title)}</h2>
+<p class="section-lead">${tx(t.prices.lead)}</p>
+<div class="billing" role="group" aria-label="${tx(t.prices.billingLabel)}" data-billing>
+<button type="button" aria-pressed="true" data-period="m">${tx(t.prices.monthly)}</button>
+<button type="button" aria-pressed="false" data-period="y">${tx(t.prices.yearly)}</button>
+</div>
+</div>
+<ul class="plans" data-plans>
+${plans}
+</ul>
+<div class="pay">
+<div class="pay-head">
+<h3>${tx(t.prices.payTitle)}</h3>
+<p>${tx(t.prices.payText)}</p>
+<ul class="pay-methods">${t.prices.payMethods.map((m) => `<li>${icon('smartphone', 16)}<span>${tx(m)}</span></li>`).join('')}</ul>
+</div>
+<ol class="pay-steps">${steps(t.prices.paySteps)}</ol>
+</div>
+</div>
+</section>
+
+<section id="ways" class="section ways" aria-labelledby="ways-title">
+<div class="wrap">
+<div class="section-head">
+<h2 id="ways-title">${tx(t.ways.title)}</h2>
+</div>
+<ul class="ways-grid">
+${way(t.ways.online, '#prices', 'cloud', 'way-online')}
+${way(t.ways.custom, '#contact', 'server', 'way-custom')}
+</ul>
+</div>
+</section>
+
+<section id="questions" class="section faq" aria-labelledby="faq-title">
+<div class="wrap faq-grid">
+<div class="faq-side">
+<h2 id="faq-title">${tx(t.faq.title)}</h2>
+<p class="faq-more"><strong>${tx(t.faq.moreTitle)}</strong> ${tx(t.faq.moreText)}</p>
+<p class="faq-links"><a class="text-link" href="${wa}">${tx(t.contact.whatsapp)}</a><a class="text-link" href="${mail}">${tx(t.contact.email)}</a></p>
+</div>
+<div class="faq-list">
+${faq}
+</div>
+</div>
+</section>
+
+<section id="contact" class="contact" aria-labelledby="contact-title">
+<div class="wrap">
+<div class="contact-card">
+<div class="contact-copy">
+<h2 id="contact-title">${tx(t.contact.title)}</h2>
+<p class="section-lead">${tx(t.contact.lead)}</p>
+<div class="cta-row">
+<a class="btn btn-primary btn-lg" href="${esc(links.demo)}">${tx(t.tryDemo)}</a>
+<a class="btn btn-ghost-dark btn-lg" href="${wa}">${tx(t.contact.whatsapp)}</a>
+</div>
+</div>
+<ul class="contact-list">
+<li><a href="${tel}">${icon('phone', 20)}<span><span class="c-label">${tx(t.contact.phone)}</span><span class="c-value nowrap">${esc(links.phone)}</span></span></a></li>
+<li><a href="${wa}">${icon('message', 20)}<span><span class="c-label">${tx(t.contact.whatsapp)}</span><span class="c-value nowrap">${esc(links.whatsapp)}</span></span></a></li>
+<li><a href="${mail}">${icon('mail', 20)}<span><span class="c-label">${tx(t.contact.email)}</span><span class="c-value">${esc(links.email).replace('@', '<wbr>@')}</span></span></a></li>
+</ul>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="foot">
+<div class="wrap foot-grid">
+<div class="foot-brand">
+<a class="brand" href="${pagePath(lang)}"><span class="mark"><img src="/logo.png" alt="" width="28" height="28" loading="lazy"></span><span>EINORT ERP</span></a>
+<p>${tx(t.footer.tagline)}</p>
+${langSwitch('lang lang-foot')}
+</div>
+<nav class="foot-col" aria-label="${tx(t.footer.product)}"><p class="foot-title">${tx(t.footer.product)}</p>${navLinks}</nav>
+<nav class="foot-col" aria-label="${tx(t.footer.access)}"><p class="foot-title">${tx(t.footer.access)}</p><a href="${esc(links.demo)}">${tx(t.tryDemo)}</a><a href="${esc(links.signIn)}">${tx(t.signIn)}</a></nav>
+<div class="foot-col"><p class="foot-title">${tx(t.footer.contact)}</p><a href="${tel}" class="nowrap">${esc(links.phone)}</a><a href="${wa}">${tx(t.contact.whatsapp)}</a><a href="${mail}">${esc(links.email)}</a></div>
+</div>
+<div class="wrap foot-bottom">
+<p>© 2026 EINORT SOLUTIONS</p>
+<ul class="legal" aria-label="${tx(t.footer.legalLabel)}">
+<li>${tx(t.footer.privacy)} <span class="soon">(${tx(t.footer.comingSoon)})</span></li>
+<li>${tx(t.footer.terms)} <span class="soon">(${tx(t.footer.comingSoon)})</span></li>
+<li>${tx(t.footer.legal)} <span class="soon">(${tx(t.footer.comingSoon)})</span></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>
+`;
+}
+
+export function renderSitemap(links: Links): string {
+  const urls = LANGS.map((lang) => {
+    const alts = LANGS.map(
+      (l) =>
+        `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(links.site + pagePath(l))}"/>`,
+    ).join('');
+    return `<url><loc>${esc(links.site + pagePath(lang))}</loc>${alts}</url>`;
+  }).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls}
+</urlset>
+`;
+}
+
+export function renderRobots(links: Links): string {
+  return `User-agent: *\nAllow: /\nSitemap: ${links.site}/sitemap.xml\n`;
+}

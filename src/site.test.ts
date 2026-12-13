@@ -1,0 +1,242 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { COPY, LANGS, type Copy } from './content.ts';
+import { DEFAULT_LINKS, digits, linksFromEnv } from './links.ts';
+import { MONTHS_PAID_PER_YEAR, PLANS, formatXaf, yearlyXaf } from './plans.ts';
+import { ERP_MENU, ROLE_CODES, ROLE_MENUS } from './erp-menu.ts';
+import { SHOTS, esc, frenchSpaces, renderPage, renderSitemap, shotFile } from './render.ts';
+
+const links = DEFAULT_LINKS;
+const pages = Object.fromEntries(LANGS.map((l) => [l, renderPage(l, links)])) as Record<
+  (typeof LANGS)[number],
+  string
+>;
+
+/** Every string leaf of a copy object, with its path, so French and English can be compared. */
+function shape(value: unknown, path = ''): string[] {
+  if (typeof value === 'string') return [path];
+  if (typeof value === 'function') return [`${path}()`];
+  if (Array.isArray(value))
+    return [`${path}[${value.length}]`, ...value.flatMap((v, i) => shape(v, `${path}[${i}]`))];
+  return Object.entries(value as object).flatMap(([k, v]) => shape(v, path ? `${path}.${k}` : k));
+}
+
+describe('prices', () => {
+  it('match the plan table EINORT set', () => {
+    expect(PLANS.map((p) => [p.code, p.monthlyXaf, p.users, p.shops])).toEqual([
+      ['STARTER', 7500, 2, 1],
+      ['BUSINESS', 15000, 5, 2],
+      ['PROFESSIONAL', 25000, 15, 5],
+    ]);
+  });
+
+  it('charge ten months for a year', () => {
+    expect(MONTHS_PAID_PER_YEAR).toBe(10);
+    expect(PLANS.map(yearlyXaf)).toEqual([75000, 150000, 250000]);
+  });
+
+  it('are whole XAF written the local way', () => {
+    expect(formatXaf(7500, 'fr')).toBe('7 500');
+    expect(formatXaf(250000, 'fr')).toBe('250 000');
+    expect(formatXaf(7500, 'en')).toBe('7,500');
+    expect(formatXaf(999, 'en')).toBe('999');
+    expect(() => formatXaf(7.5, 'en')).toThrow(RangeError);
+    expect(() => formatXaf(-1, 'fr')).toThrow(RangeError);
+  });
+
+  it('appear on both pages, monthly and yearly', () => {
+    for (const lang of LANGS) {
+      for (const plan of PLANS) {
+        expect(pages[lang]).toContain(esc(formatXaf(plan.monthlyXaf, lang)));
+        expect(pages[lang]).toContain(esc(formatXaf(yearlyXaf(plan), lang)));
+      }
+    }
+  });
+});
+
+describe('text', () => {
+  it('has the same sections in French and English', () => {
+    expect(shape(COPY.en)).toEqual(shape(COPY.fr));
+  });
+
+  it('leaves no placeholder or empty string', () => {
+    const leaves = (c: Copy) => JSON.stringify(c);
+    for (const lang of LANGS) {
+      expect(leaves(COPY[lang])).not.toMatch(/\[[A-ZÉ -]+\]|""/);
+      expect(pages[lang]).not.toMatch(/\[[A-ZÉ -]+\]|undefined|NaN|\[object/);
+    }
+  });
+
+  it('marks each page with its language and links the other one', () => {
+    expect(pages.fr).toContain('<html lang="fr">');
+    expect(pages.en).toContain('<html lang="en">');
+    expect(pages.fr).toContain('href="/en/" hreflang="en"');
+    expect(pages.en).toContain('href="/fr/" hreflang="fr"');
+    for (const lang of LANGS) {
+      expect(pages[lang]).toContain(`<link rel="canonical" href="${links.site}/${lang}/">`);
+      expect(pages[lang].match(/<h1[ >]/g)).toHaveLength(1);
+    }
+  });
+
+  it('never lets a French ? ! : ; start a line', () => {
+    expect(frenchSpaces('Puis-je ? Oui : non ; si !')).toBe(
+      'Puis-je\u00a0? Oui\u00a0: non\u00a0; si\u00a0!',
+    );
+    expect(pages.fr).not.toMatch(/ [?!:;]/);
+    expect(pages.en).not.toContain('\u00a0?');
+  });
+
+  it('escapes text', () => {
+    expect(esc(`<a href="x">'&'</a>`)).toBe(
+      '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;',
+    );
+  });
+});
+
+describe('links', () => {
+  it('point every in-page link at a section that exists', () => {
+    for (const lang of LANGS) {
+      const ids = new Set([...pages[lang].matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+      const anchors = [...pages[lang].matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+      expect(anchors.length).toBeGreaterThan(0);
+      for (const a of anchors) expect(ids, `#${a} on /${lang}/`).toContain(a);
+    }
+  });
+
+  it('use only https, the two language pages, tel and mailto', () => {
+    for (const lang of LANGS) {
+      const hrefs = [...pages[lang].matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1] ?? '');
+      for (const href of hrefs) {
+        expect(href, href).toMatch(
+          /^(#[a-z]+|\/(fr|en)\/|https:\/\/|tel:\+\d+$|mailto:[^@\s]+@[^@\s]+$)/,
+        );
+      }
+    }
+  });
+
+  it('send the demo button to erp-demo and sign-in to the ERP', () => {
+    for (const lang of LANGS) {
+      expect(pages[lang]).toContain(`href="${links.demo}"`);
+      expect(pages[lang]).toContain(`href="${links.signIn}"`);
+    }
+    expect(links.demo).toContain('erp-demo');
+  });
+
+  it('dial and message the numbers EINORT gave', () => {
+    expect(pages.fr).toContain('href="tel:+237686661578"');
+    expect(pages.fr).toContain(`href="https://wa.me/${digits(links.whatsapp)}"`);
+    expect(pages.en).toContain('href="mailto:einortsolutions237@gmail.com"');
+  });
+
+  it('can be moved by environment, https only', () => {
+    const moved = linksFromEnv({
+      SITE_URL: 'https://einortsolutions.com/',
+      DEMO_URL: 'https://demo.example.test',
+    });
+    expect(moved.site).toBe('https://einortsolutions.com');
+    expect(moved.demo).toBe('https://demo.example.test');
+    expect(moved.signIn).toBe(DEFAULT_LINKS.signIn);
+    expect(() => linksFromEnv({ DEMO_URL: 'http://insecure.test' })).toThrow(/https/);
+    expect(() => linksFromEnv({ SITE_URL: 'not a url' })).toThrow();
+  });
+
+  it('list both pages in the sitemap with their alternates', () => {
+    const map = renderSitemap(links);
+    expect(map).toContain(`<loc>${links.site}/fr/</loc>`);
+    expect(map).toContain(`<loc>${links.site}/en/</loc>`);
+    expect(map.match(/hreflang=/g)).toHaveLength(4);
+  });
+});
+
+describe('scripts', () => {
+  it("load only the site's own files, deferred, plus one JSON-LD block", () => {
+    for (const lang of LANGS) {
+      const srcs = [...pages[lang].matchAll(/<script src="([^"]+)" defer><\/script>/g)].map(
+        (m) => m[1],
+      );
+      expect(srcs).toEqual([
+        '/assets/js/gsap.min.js',
+        '/assets/js/ScrollTrigger.min.js',
+        '/assets/js/site.js',
+      ]);
+      expect(pages[lang].match(/<script/g)).toHaveLength(4);
+      expect(pages[lang]).not.toMatch(/ on[a-z]+="/);
+    }
+  });
+
+  it('describe the product and its real prices in structured data', () => {
+    for (const lang of LANGS) {
+      const raw = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(pages[lang])?.[1];
+      const data = JSON.parse(raw ?? '{}');
+      const app = data['@graph'].find(
+        (n: { '@type': string }) => n['@type'] === 'SoftwareApplication',
+      );
+      expect(app.offers.map((o: { price: string }) => Number(o.price))).toEqual(
+        PLANS.map((p) => p.monthlyXaf),
+      );
+      expect(app.offers.every((o: { priceCurrency: string }) => o.priceCurrency === 'XAF')).toBe(
+        true,
+      );
+    }
+  });
+
+  it('ship site.js and are allowed by the CSP', () => {
+    expect(existsSync(new URL('../static/assets/js/site.js', import.meta.url))).toBe(true);
+    const vercel = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
+    expect(vercel).toContain("script-src 'self';");
+    expect(vercel).not.toContain('unsafe-inline');
+  });
+});
+
+describe('screenshots', () => {
+  it('exist for every size the page asks for, in both languages', () => {
+    for (const lang of LANGS) {
+      const used = [...pages[lang].matchAll(/\/assets\/shots\/[a-z0-9-]+\.webp/g)].map((m) => m[0]);
+      expect(used.length).toBeGreaterThan(8);
+      for (const file of new Set(used)) {
+        expect(file.startsWith(`/assets/shots/${lang}-`), file).toBe(true);
+        expect(existsSync(new URL(`../static${file}`, import.meta.url)), file).toBe(true);
+      }
+      for (const [id, s] of Object.entries(SHOTS))
+        for (const w of s.widths)
+          expect(
+            existsSync(
+              new URL(`../static${shotFile(lang, id as keyof typeof SHOTS, w)}`, import.meta.url),
+            ),
+          ).toBe(true);
+    }
+  });
+
+  it('carry a description and a size, so nothing shifts', () => {
+    for (const lang of LANGS) {
+      const imgs = [...pages[lang].matchAll(/<img [^>]*>/g)].map((m) => m[0]);
+      for (const img of imgs) {
+        expect(img, img).toMatch(/ width="\d+" height="\d+"/);
+        expect(img, img).toMatch(/ alt="/);
+      }
+    }
+  });
+});
+
+describe('roles', () => {
+  // The two checks that compare ERP_MENU and ROLE_MENUS with the ERP's own navigation and
+  // permission catalogue run in the Einort-ERP repository, where that code lives.
+  it('never say the manager approves expenses or devices', () => {
+    for (const lang of LANGS) {
+      const manager = COPY[lang].roles.items.find((r) => r.code === 'MANAGER');
+      expect(manager?.text).not.toMatch(/dépenses|expenses|appareil|device/i);
+    }
+  });
+});
+
+describe('logo and icons', () => {
+  it('use the EINORT ERP logo files that ship with the site', () => {
+    for (const file of ['logo.png', 'favicon.png', 'apple-touch-icon.png'])
+      expect(existsSync(new URL(`../static/${file}`, import.meta.url))).toBe(true);
+    for (const lang of LANGS) {
+      expect(pages[lang]).toContain('<img src="/logo.png" alt=""');
+      expect(pages[lang]).toContain('<link rel="icon" href="/favicon.png" type="image/png">');
+      expect(pages[lang]).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png">');
+    }
+  });
+});
