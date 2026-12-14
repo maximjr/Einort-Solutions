@@ -28,6 +28,7 @@
     header.classList.toggle('menu-open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
     menuBtn.setAttribute('aria-label', menuBtn.getAttribute(open ? 'data-close' : 'data-open'));
+    doc.documentElement.style.overflow = open ? 'hidden' : '';
     doc.body.style.overflow = open ? 'hidden' : '';
   }
   if (menuBtn) {

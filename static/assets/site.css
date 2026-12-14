@@ -262,22 +262,38 @@ button {
 }
 
 /* ---------- Header ---------- */
+/* The blur sits on a layer behind the header, not on the header itself:
+   backdrop-filter on .top would make it the containing block of the fixed
+   mobile menu, which would then be clipped to the header's 68px. */
 .top {
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
   color: var(--white);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--t-base) ease;
+}
+.top::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: rgba(5, 13, 26, 0.72);
   backdrop-filter: saturate(160%) blur(14px);
   -webkit-backdrop-filter: saturate(160%) blur(14px);
-  border-bottom: 1px solid transparent;
-  transition:
-    background-color var(--t-base) ease,
-    border-color var(--t-base) ease;
+  transition: background-color var(--t-base) ease;
 }
 .top.is-scrolled {
-  background: rgba(5, 13, 26, 0.92);
   border-bottom-color: rgba(157, 189, 255, 0.12);
+}
+.top.is-scrolled::before {
+  background: rgba(5, 13, 26, 0.92);
+}
+.top.menu-open {
+  border-bottom-color: var(--line-dark);
+}
+.top.menu-open::before {
+  background: var(--ink);
 }
 .top-row {
   display: flex;
@@ -415,15 +431,21 @@ button {
   }
   .menu-open .menu {
     position: fixed;
-    inset: 68px 0 0;
+    top: 68px;
+    left: 0;
+    right: 0;
+    height: calc(100vh - 68px);
+    height: calc(100dvh - 68px);
     display: flex;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: var(--s-5);
-    padding: var(--s-5) var(--gutter) var(--s-7);
+    gap: var(--s-6);
+    padding: var(--s-4) var(--gutter) calc(var(--s-7) + env(safe-area-inset-bottom, 0px));
     background: var(--ink);
     overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: menu-in var(--t-base) var(--ease-out) both;
   }
   .menu-open .menu-links {
     flex-direction: column;
@@ -441,11 +463,30 @@ button {
   .menu-open .menu-links a::after {
     display: none;
   }
+  .menu-open .menu-links a:active {
+    color: var(--signal);
+  }
   .menu-open .menu-extra {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--s-4);
+  }
+  .menu-extra .menu-trial {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-open .menu {
+    animation: none;
   }
 }
 @media (max-width: 1099px) and (scripting: enabled) {

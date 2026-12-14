@@ -292,6 +292,7 @@ ${alternates}
 ${navLinks}
 </div>
 <div class="menu-extra">
+<a class="btn btn-primary menu-trial" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>
 ${langSwitch('lang lang-menu')}
 <a class="btn btn-ghost-dark" href="${esc(links.signIn)}">${tx(t.signIn)}</a>
 </div>
