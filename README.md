@@ -5,7 +5,7 @@ The public page for EINORT ERP: pre-rendered HTML in French (`/fr/`) and English
 
 - Text: `src/content.ts` (French and English must have the same sections; a test checks it).
 - Prices: `src/plans.ts` (whole FCFA; a year costs ten months).
-- Addresses: `src/links.ts`; override with `SITE_URL`, `DEMO_URL`, `SIGN_IN_URL` at build time.
+- Addresses: `src/links.ts`; override with `SITE_URL`, `SIGN_UP_URL`, `SIGN_IN_URL` at build time. The page links to sign-up, never to the demo (ADR 0041).
 - Role menus: `src/erp-menu.ts`, taken from the ERP's own menu and permissions.
 - Look and motion: `static/assets/site.css`, `static/assets/js/site.js`; rules in `DESIGN.md`.
 - Screenshots: `static/assets/shots/` are real captures of the EINORT ERP demo.

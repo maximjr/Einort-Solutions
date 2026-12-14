@@ -5,8 +5,8 @@
 export interface Links {
   /** Public address of this site, used for canonical links and the sitemap. No trailing slash. */
   readonly site: string;
-  /** The shared demo of the ERP (Vercel project erp-demo). */
-  readonly demo: string;
+  /** Where a new business signs up for its free trial (ADR 0041, Vercel project einort-client). */
+  readonly signUp: string;
   /** Where existing businesses sign in (Vercel project einort-client). */
   readonly signIn: string;
   readonly phone: string;
@@ -16,7 +16,7 @@ export interface Links {
 
 export const DEFAULT_LINKS: Links = {
   site: 'https://landing-page-einort-commerce.vercel.app',
-  demo: 'https://erp-demo-nine-livid.vercel.app',
+  signUp: 'https://einort-client.vercel.app/register',
   signIn: 'https://einort-client.vercel.app',
   phone: '+237 686 661 578',
   // As supplied by EINORT on 2026-12-13. Cameroon numbers have nine digits after +237 and this
@@ -25,14 +25,14 @@ export const DEFAULT_LINKS: Links = {
   email: 'einortsolutions237@gmail.com',
 };
 
-const URL_KEYS = ['site', 'demo', 'signIn'] as const;
+const URL_KEYS = ['site', 'signUp', 'signIn'] as const;
 
-/** Reads SITE_URL, DEMO_URL and SIGN_IN_URL; anything else keeps its default. */
+/** Reads SITE_URL, SIGN_UP_URL and SIGN_IN_URL; anything else keeps its default. */
 export function linksFromEnv(env: Record<string, string | undefined>): Links {
   const links: Links = {
     ...DEFAULT_LINKS,
     site: env.SITE_URL || DEFAULT_LINKS.site,
-    demo: env.DEMO_URL || DEFAULT_LINKS.demo,
+    signUp: env.SIGN_UP_URL || DEFAULT_LINKS.signUp,
     signIn: env.SIGN_IN_URL || DEFAULT_LINKS.signIn,
   };
   for (const key of URL_KEYS) {

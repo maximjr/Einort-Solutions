@@ -114,12 +114,17 @@ describe('links', () => {
     }
   });
 
-  it('send the demo button to erp-demo and sign-in to the ERP', () => {
+  it('send the trial buttons to sign-up and sign-in to the ERP, never to the demo', () => {
     for (const lang of LANGS) {
-      expect(pages[lang]).toContain(`href="${links.demo}"`);
+      // Sign-up opens in the page's language (ADR 0041); the demo is kept for EINORT only.
+      const signUp = new URL(links.signUp);
+      signUp.searchParams.set('lang', lang);
+      expect(pages[lang]).toContain(`href="${signUp.toString()}"`);
       expect(pages[lang]).toContain(`href="${links.signIn}"`);
+      expect(pages[lang]).not.toMatch(/erp-demo|[?&]role=/);
+      expect(pages[lang]).not.toMatch(/\bd[ée]mo\b/i);
     }
-    expect(links.demo).toContain('erp-demo');
+    expect(links.signUp).toMatch(/\/register$/);
   });
 
   it('dial and message the numbers EINORT gave', () => {
@@ -131,12 +136,12 @@ describe('links', () => {
   it('can be moved by environment, https only', () => {
     const moved = linksFromEnv({
       SITE_URL: 'https://einortsolutions.com/',
-      DEMO_URL: 'https://demo.example.test',
+      SIGN_UP_URL: 'https://app.example.test/register',
     });
     expect(moved.site).toBe('https://einortsolutions.com');
-    expect(moved.demo).toBe('https://demo.example.test');
+    expect(moved.signUp).toBe('https://app.example.test/register');
     expect(moved.signIn).toBe(DEFAULT_LINKS.signIn);
-    expect(() => linksFromEnv({ DEMO_URL: 'http://insecure.test' })).toThrow(/https/);
+    expect(() => linksFromEnv({ SIGN_UP_URL: 'http://insecure.test' })).toThrow(/https/);
     expect(() => linksFromEnv({ SITE_URL: 'not a url' })).toThrow();
   });
 

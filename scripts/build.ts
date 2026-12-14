@@ -1,6 +1,6 @@
 // Builds the landing page into dist/: one plain HTML page per language, the stylesheet, the
 // self-hosted fonts, the scripts, robots.txt and sitemap.xml. Run with `node scripts/build.ts` (Node 22
-// strips the TypeScript types itself). Addresses come from SITE_URL, DEMO_URL and SIGN_IN_URL.
+// strips the TypeScript types itself). Addresses come from SITE_URL, SIGN_UP_URL and SIGN_IN_URL.
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';

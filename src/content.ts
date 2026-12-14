@@ -46,7 +46,8 @@ export interface Copy {
   readonly otherLanguage: string;
   readonly languageLabel: string;
   readonly signIn: string;
-  readonly tryDemo: string;
+  /** Opens the sign-up for the free trial (ADR 0041). */
+  readonly startTrial: string;
   readonly contactUs: string;
   readonly hero: {
     eyebrow: string;
@@ -134,14 +135,14 @@ export const COPY: Record<Lang, Copy> = {
     otherLanguage: 'English',
     languageLabel: 'Langue',
     signIn: 'Se connecter',
-    tryDemo: 'Essayer la démo',
+    startTrial: 'Commencer l’essai gratuit',
     contactUs: 'Nous contacter',
     hero: {
       eyebrow: 'Pour les commerces au Cameroun',
       title: 'Vendez, suivez votre stock et vos comptes, même sans internet.',
       lead: 'EINORT ERP réunit la caisse, le stock, les achats, les clients à crédit, les dépenses et les rapports dans une seule application, en français et en anglais.',
       trialNote:
-        'Essai gratuit de 10 jours : bientôt disponible en ligne. En attendant, contactez-nous pour ouvrir votre compte.',
+        'Essai gratuit de 10 jours sur la formule de votre choix. Pendant l’essai, vous pouvez changer de formule.',
       facts: (from) => [
         'En français et en anglais',
         'Caisse utilisable hors ligne',
@@ -152,7 +153,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     shots: {
       dashboard:
-        'Tableau de bord d’EINORT ERP pour la boutique de démonstration : ventes du jour, charges, marge brute, articles et vente moyenne, avec les graphiques des 7 derniers jours.',
+        'Tableau de bord d’EINORT ERP pour une boutique d’exemple : ventes du jour, charges, marge brute, articles et vente moyenne, avec les graphiques des 7 derniers jours.',
       cart: 'Panier du point de vente : trois articles, TVA et CAC détaillées, total à payer 6 500 XAF.',
       alerts: 'Alertes de stock : un article sous son seuil, un autre en rupture de stock.',
       mpos: 'Point de vente d’EINORT ERP sur téléphone : recherche d’article et catalogue avec prix et quantités en stock.',
@@ -259,7 +260,7 @@ export const COPY: Record<Lang, Copy> = {
       users: (n) => `${n} utilisateurs`,
       shops: (n) => (n === 1 ? '1 boutique' : `${n} boutiques`),
       unlimited: 'Produits illimités',
-      cta: 'Ouvrir un compte',
+      cta: 'Essayer 10 jours gratuits',
       payTitle: 'Comment payer',
       payText: "Par Orange Money ou MTN Mobile Money, au nom d'EINORT SOLUTIONS.",
       payMethods: ['Orange Money', 'MTN Mobile Money'],
@@ -347,14 +348,13 @@ export const COPY: Record<Lang, Copy> = {
     otherLanguage: 'Français',
     languageLabel: 'Language',
     signIn: 'Sign in',
-    tryDemo: 'Try the demo',
+    startTrial: 'Start your free trial',
     contactUs: 'Contact us',
     hero: {
       eyebrow: 'For shops and businesses in Cameroon',
       title: 'Sell, track your inventory and manage your accounts, even without internet.',
       lead: 'EINORT ERP brings the till, stock, purchases, customer credit, expenses and reports together in one app, in English and French.',
-      trialNote:
-        '10-day free trial: coming soon online. Until then, contact us to open your account.',
+      trialNote: '10-day free trial on the plan you choose. During the trial you can change plan.',
       facts: (from) => [
         'In English and French',
         'The till works offline',
@@ -365,7 +365,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     shots: {
       dashboard:
-        'The EINORT ERP dashboard for the demo shop: sales today, operating costs, gross margin, catalogue items and average sale, with charts for the last 7 days.',
+        'The EINORT ERP dashboard for a sample shop: sales today, operating costs, gross margin, catalogue items and average sale, with charts for the last 7 days.',
       cart: 'Point-of-sale cart: three items, VAT and ACT shown separately, total due 6,500 XAF.',
       alerts: 'Stock alerts: one item below its threshold, another out of stock.',
       mpos: 'The EINORT ERP point of sale on a phone: product search and the catalogue with prices and quantities in stock.',
@@ -472,7 +472,7 @@ export const COPY: Record<Lang, Copy> = {
       users: (n) => `${n} users`,
       shops: (n) => (n === 1 ? '1 shop' : `${n} shops`),
       unlimited: 'Unlimited products',
-      cta: 'Open an account',
+      cta: 'Try it free for 10 days',
       payTitle: 'How to pay',
       payText: 'By Orange Money or MTN Mobile Money, to EINORT SOLUTIONS.',
       payMethods: ['Orange Money', 'MTN Mobile Money'],

@@ -128,7 +128,12 @@ export function renderPage(lang: Lang, links: Links): string {
   const tx = (text: string) => esc(lang === 'fr' ? frenchSpaces(text) : text);
   const url = links.site + pagePath(lang);
   const ogImage = `${links.site}/assets/og-${lang}.png`;
-  const demoHost = new URL(links.demo).host;
+  // Sign-up opens in this page's language (ADR 0041).
+  const signUpUrl = (() => {
+    const u = new URL(links.signUp);
+    u.searchParams.set('lang', lang);
+    return u.toString();
+  })();
   const tel = `tel:+${digits(links.phone)}`;
   const wa = `https://wa.me/${digits(links.whatsapp)}`;
   const mail = `mailto:${esc(links.email)}`;
@@ -223,7 +228,7 @@ ${media}</li>`;
 <li>${icon('store', 18)}<span>${tx(t.prices.shops(p.shops))}</span></li>
 <li>${icon('package', 18)}<span>${tx(t.prices.unlimited)}</span></li>
 </ul>
-<a class="btn ${featured ? 'btn-primary' : 'btn-outline'}" href="#contact">${tx(t.prices.cta)}</a>
+<a class="btn ${featured ? 'btn-primary' : 'btn-outline'}" href="${esc(signUpUrl)}">${tx(t.prices.cta)}</a>
 </li>`;
   }).join('\n');
 
@@ -294,7 +299,7 @@ ${langSwitch('lang lang-menu')}
 <div class="actions">
 ${langSwitch('lang lang-top')}
 <a class="btn btn-ghost-dark top-signin" href="${esc(links.signIn)}">${tx(t.signIn)}</a>
-<a class="btn btn-primary top-demo" href="${esc(links.demo)}">${tx(t.tryDemo)}</a>
+<a class="btn btn-primary top-trial" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>
 <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu" data-menu-btn data-open="${tx(t.menuOpen)}" data-close="${tx(t.menuClose)}" aria-label="${tx(t.menuOpen)}">${icon('menu', 22, 'icon i-open')}${icon('x', 22, 'icon i-close')}</button>
 </div>
 </div>
@@ -308,7 +313,7 @@ ${langSwitch('lang lang-top')}
 <h1 id="hero-title" data-enter>${tx(t.hero.title)}</h1>
 <p class="lead" data-enter>${tx(t.hero.lead)}</p>
 <div class="cta-row" data-enter>
-<a class="btn btn-primary btn-lg" href="${esc(links.demo)}">${tx(t.tryDemo)}</a>
+<a class="btn btn-primary btn-lg" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>
 <a class="btn btn-ghost-dark btn-lg" href="#contact">${tx(t.contactUs)}</a>
 </div>
 <ul class="facts" aria-label="${tx(t.hero.factsLabel)}" data-enter>${facts}</ul>
@@ -318,7 +323,7 @@ ${langSwitch('lang lang-top')}
 <div class="stage" data-stage>
 <div class="stage-glow" aria-hidden="true"></div>
 <div class="frame" data-frame>
-<div class="frame-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="frame-url">${icon('lock', 12)}${esc(demoHost)}</span></div>
+<div class="frame-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="frame-url">${icon('lock', 12)}${esc(new URL(links.signIn).host)}</span></div>
 ${shot(lang, 'dashboard', t.shots.dashboard, { sizes: '(max-width: 719px) 1px, (max-width: 1279px) 92vw, 1160px', eager: true, priority: true })}
 </div>
 <div class="float float-cart" data-float>${shot(lang, 'cart', t.shots.cart, { sizes: '280px' })}</div>
@@ -439,7 +444,7 @@ ${faq}
 <h2 id="contact-title">${tx(t.contact.title)}</h2>
 <p class="section-lead">${tx(t.contact.lead)}</p>
 <div class="cta-row">
-<a class="btn btn-primary btn-lg" href="${esc(links.demo)}">${tx(t.tryDemo)}</a>
+<a class="btn btn-primary btn-lg" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>
 <a class="btn btn-ghost-dark btn-lg" href="${wa}">${tx(t.contact.whatsapp)}</a>
 </div>
 </div>
@@ -461,7 +466,7 @@ ${faq}
 ${langSwitch('lang lang-foot')}
 </div>
 <nav class="foot-col" aria-label="${tx(t.footer.product)}"><p class="foot-title">${tx(t.footer.product)}</p>${navLinks}</nav>
-<nav class="foot-col" aria-label="${tx(t.footer.access)}"><p class="foot-title">${tx(t.footer.access)}</p><a href="${esc(links.demo)}">${tx(t.tryDemo)}</a><a href="${esc(links.signIn)}">${tx(t.signIn)}</a></nav>
+<nav class="foot-col" aria-label="${tx(t.footer.access)}"><p class="foot-title">${tx(t.footer.access)}</p><a href="${esc(signUpUrl)}">${tx(t.startTrial)}</a><a href="${esc(links.signIn)}">${tx(t.signIn)}</a></nav>
 <div class="foot-col"><p class="foot-title">${tx(t.footer.contact)}</p><a href="${tel}" class="nowrap">${esc(links.phone)}</a><a href="${wa}">${tx(t.contact.whatsapp)}</a><a href="${mail}">${esc(links.email)}</a></div>
 </div>
 <div class="wrap foot-bottom">
