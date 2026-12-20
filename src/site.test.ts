@@ -4,7 +4,16 @@ import { COPY, LANGS, type Copy } from './content.ts';
 import { DEFAULT_LINKS, digits, linksFromEnv } from './links.ts';
 import { MONTHS_PAID_PER_YEAR, PLANS, formatXaf, yearlyXaf } from './plans.ts';
 import { ERP_MENU, ROLE_CODES, ROLE_MENUS } from './erp-menu.ts';
-import { SHOTS, esc, frenchSpaces, renderPage, renderSitemap, shotFile } from './render.ts';
+import { LEGAL, LEGAL_IDS } from './legal.ts';
+import {
+  SHOTS,
+  esc,
+  frenchSpaces,
+  renderLegalPage,
+  renderPage,
+  renderSitemap,
+  shotFile,
+} from './render.ts';
 
 const links = DEFAULT_LINKS;
 const pages = Object.fromEntries(LANGS.map((l) => [l, renderPage(l, links)])) as Record<
@@ -145,11 +154,44 @@ describe('links', () => {
     expect(() => linksFromEnv({ SITE_URL: 'not a url' })).toThrow();
   });
 
-  it('list both pages in the sitemap with their alternates', () => {
+  it('list the home and legal pages in the sitemap with their alternates', () => {
     const map = renderSitemap(links);
     expect(map).toContain(`<loc>${links.site}/fr/</loc>`);
     expect(map).toContain(`<loc>${links.site}/en/</loc>`);
-    expect(map.match(/hreflang=/g)).toHaveLength(4);
+    for (const id of LEGAL_IDS) expect(map).toContain(`<loc>${links.site}/en/${id}/</loc>`);
+    // 2 languages x (home + 4 legal pages), each with 2 alternates.
+    expect(map.match(/hreflang=/g)).toHaveLength(20);
+  });
+});
+
+describe('legal pages', () => {
+  it('link each legal page from the footer in both languages', () => {
+    for (const lang of LANGS) {
+      for (const id of LEGAL_IDS) expect(pages[lang]).toContain(`href="/${lang}/${id}/"`);
+    }
+  });
+
+  it('render every page with its title, contact links and no left-over token', () => {
+    for (const lang of LANGS) {
+      for (const id of LEGAL_IDS) {
+        const html = renderLegalPage(lang, id, links);
+        expect(html).toContain(`<html lang="${lang}">`);
+        expect(html).toContain(`<h1>${esc(LEGAL[lang].pages[id].title)}</h1>`);
+        expect(html).toContain(`mailto:${links.email}`);
+        expect(html).not.toMatch(/\[\[|\]\]/);
+        expect(html).toContain(`hreflang="${lang === 'fr' ? 'en' : 'fr'}" lang`);
+        // The section links in the header lead back to the home page.
+        expect(html).toContain(`href="/${lang}/#features"`);
+        // No GSAP on the legal pages.
+        expect(html).not.toContain('gsap');
+      }
+    }
+  });
+
+  it('give both languages the same sections', () => {
+    for (const id of LEGAL_IDS) {
+      expect(LEGAL.fr.pages[id].sections.length).toBe(LEGAL.en.pages[id].sections.length);
+    }
   });
 });
 

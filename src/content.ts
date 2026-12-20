@@ -142,7 +142,7 @@ export const COPY: Record<Lang, Copy> = {
       title: 'Vendez, suivez votre stock et vos comptes, même sans internet.',
       lead: 'EINORT ERP réunit la caisse, le stock, les achats, les clients à crédit, les dépenses et les rapports dans une seule application, en français et en anglais.',
       trialNote:
-        'Essai gratuit de 10 jours sur la formule de votre choix. Pendant l’essai, vous pouvez changer de formule.',
+        'Essai gratuit de 7 jours sur la formule de votre choix. Pendant l’essai, vous pouvez changer de formule.',
       facts: (from) => [
         'En français et en anglais',
         'Caisse utilisable hors ligne',
@@ -249,7 +249,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     prices: {
       title: 'Des prix simples, en FCFA',
-      lead: "Payez au mois, ou à l'année pour le prix de 10 mois. Produits illimités dans toutes les formules. 10 jours d'essai gratuit.",
+      lead: "Payez au mois, ou à l'année pour le prix de 10 mois. Produits illimités dans toutes les formules. 7 jours d'essai gratuit.",
       billingLabel: 'Facturation',
       monthly: 'Mensuel',
       yearly: 'Annuel',
@@ -260,7 +260,7 @@ export const COPY: Record<Lang, Copy> = {
       users: (n) => `${n} utilisateurs`,
       shops: (n) => (n === 1 ? '1 boutique' : `${n} boutiques`),
       unlimited: 'Produits illimités',
-      cta: 'Essayer 10 jours gratuits',
+      cta: 'Essayer 7 jours gratuits',
       payTitle: 'Comment payer',
       payText: "Par Orange Money ou MTN Mobile Money, au nom d'EINORT SOLUTIONS.",
       payMethods: ['Orange Money', 'MTN Mobile Money'],
@@ -354,7 +354,7 @@ export const COPY: Record<Lang, Copy> = {
       eyebrow: 'For shops and businesses in Cameroon',
       title: 'Sell, track your inventory and manage your accounts, even without internet.',
       lead: 'EINORT ERP brings the till, stock, purchases, customer credit, expenses and reports together in one app, in English and French.',
-      trialNote: '10-day free trial on the plan you choose. During the trial you can change plan.',
+      trialNote: '7-day free trial on the plan you choose. During the trial you can change plan.',
       facts: (from) => [
         'In English and French',
         'The till works offline',
@@ -461,7 +461,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     prices: {
       title: 'Simple prices, in FCFA',
-      lead: 'Pay monthly, or yearly for the price of 10 months. Unlimited products on every plan. 10-day free trial.',
+      lead: 'Pay monthly, or yearly for the price of 10 months. Unlimited products on every plan. 7-day free trial.',
       billingLabel: 'Billing',
       monthly: 'Monthly',
       yearly: 'Yearly',
@@ -472,7 +472,7 @@ export const COPY: Record<Lang, Copy> = {
       users: (n) => `${n} users`,
       shops: (n) => (n === 1 ? '1 shop' : `${n} shops`),
       unlimited: 'Unlimited products',
-      cta: 'Try it free for 10 days',
+      cta: 'Try it free for 7 days',
       payTitle: 'How to pay',
       payText: 'By Orange Money or MTN Mobile Money, to EINORT SOLUTIONS.',
       payMethods: ['Orange Money', 'MTN Mobile Money'],

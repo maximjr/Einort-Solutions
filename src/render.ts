@@ -3,6 +3,7 @@ import { ERP_MENU, ROLE_MENUS, type RoleCode } from './erp-menu.ts';
 import { ICONS, type Icon } from './icons.ts';
 import { digits, type Links } from './links.ts';
 import { PLANS, formatXaf, yearlyXaf } from './plans.ts';
+import { LEGAL, LEGAL_IDS, LEGAL_UPDATED_ISO, type LegalId } from './legal.ts';
 
 /** Escapes text for HTML element content and double-quoted attribute values. */
 export function esc(text: string): string {
@@ -122,6 +123,97 @@ function jsonLd(lang: Lang, links: Links): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
+/** Path of a legal page (terms, privacy, delete-account, security) in a language. */
+export function legalPath(lang: Lang, id: LegalId): string {
+  return `/${lang}/${id}/`;
+}
+
+interface Chrome {
+  t: (typeof COPY)[Lang];
+  tx: (text: string) => string;
+  signUpUrl: string;
+  tel: string;
+  wa: string;
+  mail: string;
+  navLinks: string;
+  langSwitch: (cls: string) => string;
+}
+
+/** What the header and footer share. `pathFor` gives this page's address in each language. */
+function chrome(lang: Lang, links: Links, pathFor: (l: Lang) => string): Chrome {
+  const t = COPY[lang];
+  const tx = (text: string) => esc(lang === 'fr' ? frenchSpaces(text) : text);
+  const u = new URL(links.signUp);
+  u.searchParams.set('lang', lang);
+  const signUpUrl = u.toString();
+  const tel = `tel:+${digits(links.phone)}`;
+  const wa = `https://wa.me/${digits(links.whatsapp)}`;
+  const mail = `mailto:${esc(links.email)}`;
+  // On a legal page the section links lead back to the home page.
+  const home = pathFor(lang) === pagePath(lang) ? '' : pagePath(lang);
+  const langName: Record<Lang, string> = { fr: 'Français', en: 'English' };
+  const langSwitch = (cls: string) =>
+    `<ul class="${cls}" aria-label="${tx(t.languageLabel)}">${LANGS.map(
+      (l) =>
+        `<li><a href="${pathFor(l)}" hreflang="${l}" lang="${l}" title="${langName[l]}"${l === lang ? ' aria-current="page"' : ''}>${l.toUpperCase()}</a></li>`,
+    ).join('')}</ul>`;
+
+  const navLinks = `<a href="${home}#features">${tx(t.nav.features)}</a>
+<a href="${home}#offline">${tx(t.nav.offline)}</a>
+<a href="${home}#prices">${tx(t.nav.prices)}</a>
+<a href="${home}#questions">${tx(t.nav.questions)}</a>`;
+
+  return { t, tx, signUpUrl, tel, wa, mail, navLinks, langSwitch };
+}
+
+function renderHeader(lang: Lang, links: Links, pathFor: (l: Lang) => string): string {
+  const { t, tx, signUpUrl, navLinks, langSwitch } = chrome(lang, links, pathFor);
+  return `<header class="top" data-header>
+<div class="wrap top-row">
+<a class="brand" href="${pagePath(lang)}"><span class="mark"><img src="/logo.png" alt="" width="28" height="28"></span><span>EINORT ERP</span></a>
+<nav aria-label="${tx(t.menuLabel)}" class="menu" id="site-menu" data-menu>
+<div class="menu-links">
+${navLinks}
+</div>
+<div class="menu-extra">
+<a class="btn btn-primary menu-trial" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>
+${langSwitch('lang lang-menu')}
+<a class="btn btn-ghost-dark" href="${esc(links.signIn)}">${tx(t.signIn)}</a>
+</div>
+</nav>
+<div class="actions">
+${langSwitch('lang lang-top')}
+<a class="btn btn-ghost-dark top-signin" href="${esc(links.signIn)}">${tx(t.signIn)}</a>
+<a class="btn btn-primary top-trial" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>
+<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu" data-menu-btn data-open="${tx(t.menuOpen)}" data-close="${tx(t.menuClose)}" aria-label="${tx(t.menuOpen)}">${icon('menu', 22, 'icon i-open')}${icon('x', 22, 'icon i-close')}</button>
+</div>
+</div>
+</header>`;
+}
+
+function renderFooter(lang: Lang, links: Links, pathFor: (l: Lang) => string): string {
+  const { t, tx, signUpUrl, tel, wa, mail, navLinks, langSwitch } = chrome(lang, links, pathFor);
+  return `<footer class="foot">
+<div class="wrap foot-grid">
+<div class="foot-brand">
+<a class="brand" href="${pagePath(lang)}"><span class="mark"><img src="/logo.png" alt="" width="28" height="28" loading="lazy"></span><span>EINORT ERP</span></a>
+<p>${tx(t.footer.tagline)}</p>
+${langSwitch('lang lang-foot')}
+</div>
+<nav class="foot-col" aria-label="${tx(t.footer.product)}"><p class="foot-title">${tx(t.footer.product)}</p>${navLinks}</nav>
+<nav class="foot-col" aria-label="${tx(t.footer.access)}"><p class="foot-title">${tx(t.footer.access)}</p><a href="${esc(signUpUrl)}">${tx(t.startTrial)}</a><a href="${esc(links.signIn)}">${tx(t.signIn)}</a></nav>
+<div class="foot-col"><p class="foot-title">${tx(t.footer.contact)}</p><a href="${tel}" class="nowrap">${esc(links.phone)}</a><a href="${wa}">${tx(t.contact.whatsapp)}</a><a href="${mail}">${esc(links.email)}</a></div>
+</div>
+<div class="wrap foot-bottom">
+<p>© 2026 EINORT SOLUTIONS</p>
+<ul class="legal" aria-label="${tx(t.footer.legalLabel)}">
+${LEGAL_IDS.map((id) => `<li><a href="${legalPath(lang, id)}">${tx(LEGAL[lang].linkNames[id])}</a></li>`).join('')}
+<li>${tx(t.footer.legal)} <span class="soon">(${tx(t.footer.comingSoon)})</span></li>
+</ul>
+</div>
+</footer>`;
+}
+
 export function renderPage(lang: Lang, links: Links): string {
   const t = COPY[lang];
   // Page text, escaped; in French the space before ? ! : ; never breaks.
@@ -142,18 +234,6 @@ export function renderPage(lang: Lang, links: Links): string {
   const alternates = LANGS.map(
     (l) => `<link rel="alternate" hreflang="${l}" href="${esc(links.site + pagePath(l))}">`,
   ).join('\n');
-
-  const langName: Record<Lang, string> = { fr: 'Français', en: 'English' };
-  const langSwitch = (cls: string) =>
-    `<ul class="${cls}" aria-label="${tx(t.languageLabel)}">${LANGS.map(
-      (l) =>
-        `<li><a href="${pagePath(l)}" hreflang="${l}" lang="${l}" title="${langName[l]}"${l === lang ? ' aria-current="page"' : ''}>${l.toUpperCase()}</a></li>`,
-    ).join('')}</ul>`;
-
-  const navLinks = `<a href="#features">${tx(t.nav.features)}</a>
-<a href="#offline">${tx(t.nav.offline)}</a>
-<a href="#prices">${tx(t.nav.prices)}</a>
-<a href="#questions">${tx(t.nav.questions)}</a>`;
 
   // Hero
   const facts = t.hero
@@ -284,27 +364,7 @@ ${alternates}
 </head>
 <body>
 <a class="skip" href="#main">${tx(t.skip)}</a>
-<header class="top" data-header>
-<div class="wrap top-row">
-<a class="brand" href="${pagePath(lang)}"><span class="mark"><img src="/logo.png" alt="" width="28" height="28"></span><span>EINORT ERP</span></a>
-<nav aria-label="${tx(t.menuLabel)}" class="menu" id="site-menu" data-menu>
-<div class="menu-links">
-${navLinks}
-</div>
-<div class="menu-extra">
-<a class="btn btn-primary menu-trial" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>
-${langSwitch('lang lang-menu')}
-<a class="btn btn-ghost-dark" href="${esc(links.signIn)}">${tx(t.signIn)}</a>
-</div>
-</nav>
-<div class="actions">
-${langSwitch('lang lang-top')}
-<a class="btn btn-ghost-dark top-signin" href="${esc(links.signIn)}">${tx(t.signIn)}</a>
-<a class="btn btn-primary top-trial" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>
-<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu" data-menu-btn data-open="${tx(t.menuOpen)}" data-close="${tx(t.menuClose)}" aria-label="${tx(t.menuOpen)}">${icon('menu', 22, 'icon i-open')}${icon('x', 22, 'icon i-close')}</button>
-</div>
-</div>
-</header>
+${renderHeader(lang, links, pagePath)}
 
 <main id="main">
 <section class="hero" aria-labelledby="hero-title">
@@ -459,26 +519,96 @@ ${faq}
 </section>
 </main>
 
-<footer class="foot">
-<div class="wrap foot-grid">
-<div class="foot-brand">
-<a class="brand" href="${pagePath(lang)}"><span class="mark"><img src="/logo.png" alt="" width="28" height="28" loading="lazy"></span><span>EINORT ERP</span></a>
-<p>${tx(t.footer.tagline)}</p>
-${langSwitch('lang lang-foot')}
+${renderFooter(lang, links, pagePath)}
+</body>
+</html>
+`;
+}
+
+/** Page text with its tokens: [[email]] [[phone]] [[whatsapp]] and [[page:<id>]] become links. */
+function legalText(lang: Lang, links: Links, raw: string): string {
+  const { tx, tel, wa, mail } = chrome(lang, links, (l) => pagePath(l));
+  return tx(raw).replace(/\[\[([a-z:-]+)\]\]/g, (_, token: string) => {
+    if (token === 'email') return `<a href="${mail}">${esc(links.email)}</a>`;
+    if (token === 'phone') return `<a href="${tel}" class="nowrap">${esc(links.phone)}</a>`;
+    if (token === 'whatsapp') return `<a href="${wa}" class="nowrap">${esc(links.whatsapp)}</a>`;
+    const id = token.startsWith('page:') ? (token.slice(5) as LegalId) : undefined;
+    if (id && LEGAL_IDS.includes(id)) {
+      return `<a href="${legalPath(lang, id)}">${tx(LEGAL[lang].linkNames[id])}</a>`;
+    }
+    throw new Error(`Unknown token [[${token}]] in the legal text`);
+  });
+}
+
+/** One legal page: terms, privacy, account deletion or security. */
+export function renderLegalPage(lang: Lang, id: LegalId, links: Links): string {
+  const t = COPY[lang];
+  const legal = LEGAL[lang];
+  const page = legal.pages[id];
+  const tx = (text: string) => esc(lang === 'fr' ? frenchSpaces(text) : text);
+  const text = (raw: string) => legalText(lang, links, raw);
+  const url = links.site + legalPath(lang, id);
+  const pathFor = (l: Lang) => legalPath(l, id);
+  const alternates = LANGS.map(
+    (l) => `<link rel="alternate" hreflang="${l}" href="${esc(links.site + legalPath(l, id))}">`,
+  ).join('\n');
+  const sections = page.sections
+    .map((sec, i) => {
+      const paras = (sec.p ?? []).map((para) => `<p>${text(para)}</p>`).join('\n');
+      const list = sec.list
+        ? `<ul>${sec.list.map((item) => `<li>${text(item)}</li>`).join('')}</ul>`
+        : '';
+      return `<section aria-labelledby="s${i + 1}"><h2 id="s${i + 1}">${tx(sec.h)}</h2>\n${paras}\n${list}</section>`;
+    })
+    .join('\n');
+  const others = LEGAL_IDS.filter((o) => o !== id)
+    .map((o) => `<li><a href="${legalPath(lang, o)}">${tx(legal.linkNames[o])}</a></li>`)
+    .join('');
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${tx(page.title)} · EINORT ERP</title>
+<meta name="description" content="${tx(page.description)}">
+<link rel="canonical" href="${esc(url)}">
+${alternates}
+<link rel="alternate" hreflang="x-default" href="${esc(links.site + legalPath('fr', id))}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="EINORT ERP">
+<meta property="og:title" content="${tx(page.title)}">
+<meta property="og:description" content="${tx(page.description)}">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:locale" content="${lang === 'fr' ? 'fr_CM' : 'en_CM'}">
+<meta name="theme-color" content="#050d1a">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body class="legal-body">
+<a class="skip" href="#main">${tx(t.skip)}</a>
+${renderHeader(lang, links, pathFor)}
+
+<main id="main">
+<div class="legal-hero">
+<div class="wrap legal-wrap">
+<p class="legal-back"><a href="${pagePath(lang)}">${tx(legal.back)}</a></p>
+<h1>${tx(page.title)}</h1>
+<p class="legal-updated">${tx(lang === 'fr' ? `${legal.updatedLabel} :` : `${legal.updatedLabel}:`)} <time datetime="${LEGAL_UPDATED_ISO}">${tx(legal.updated)}</time></p>
 </div>
-<nav class="foot-col" aria-label="${tx(t.footer.product)}"><p class="foot-title">${tx(t.footer.product)}</p>${navLinks}</nav>
-<nav class="foot-col" aria-label="${tx(t.footer.access)}"><p class="foot-title">${tx(t.footer.access)}</p><a href="${esc(signUpUrl)}">${tx(t.startTrial)}</a><a href="${esc(links.signIn)}">${tx(t.signIn)}</a></nav>
-<div class="foot-col"><p class="foot-title">${tx(t.footer.contact)}</p><a href="${tel}" class="nowrap">${esc(links.phone)}</a><a href="${wa}">${tx(t.contact.whatsapp)}</a><a href="${mail}">${esc(links.email)}</a></div>
 </div>
-<div class="wrap foot-bottom">
-<p>© 2026 EINORT SOLUTIONS</p>
-<ul class="legal" aria-label="${tx(t.footer.legalLabel)}">
-<li>${tx(t.footer.privacy)} <span class="soon">(${tx(t.footer.comingSoon)})</span></li>
-<li>${tx(t.footer.terms)} <span class="soon">(${tx(t.footer.comingSoon)})</span></li>
-<li>${tx(t.footer.legal)} <span class="soon">(${tx(t.footer.comingSoon)})</span></li>
-</ul>
-</div>
-</footer>
+<article class="wrap legal-wrap legal-doc">
+${page.intro.map((para) => `<p class="legal-intro">${text(para)}</p>`).join('\n')}
+${sections}
+<nav class="legal-others" aria-label="${tx(legal.otherPages)}"><p class="legal-others-title">${tx(legal.otherPages)}</p><ul>${others}</ul></nav>
+</article>
+</main>
+
+${renderFooter(lang, links, pathFor)}
 </body>
 </html>
 `;
@@ -492,9 +622,19 @@ export function renderSitemap(links: Links): string {
     ).join('');
     return `<url><loc>${esc(links.site + pagePath(lang))}</loc>${alts}</url>`;
   }).join('\n');
+  const legalUrls = LEGAL_IDS.flatMap((id) =>
+    LANGS.map((lang) => {
+      const alts = LANGS.map(
+        (l) =>
+          `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(links.site + legalPath(l, id))}"/>`,
+      ).join('');
+      return `<url><loc>${esc(links.site + legalPath(lang, id))}</loc>${alts}</url>`;
+    }),
+  ).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
+${legalUrls}
 </urlset>
 `;
 }

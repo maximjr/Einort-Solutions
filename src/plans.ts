@@ -14,7 +14,7 @@ export interface Plan {
 }
 
 export const MONTHS_PAID_PER_YEAR = 10;
-export const TRIAL_DAYS = 10;
+export const TRIAL_DAYS = 7;
 
 export const PLANS: readonly Plan[] = [
   { code: 'STARTER', name: 'Starter', monthlyXaf: 7_500, users: 2, shops: 1 },

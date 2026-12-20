@@ -11,6 +11,7 @@ export type MenuPath =
   | '/pos'
   | '/sync-reviews'
   | '/customers'
+  | '/collections'
   | '/expenses'
   | '/money'
   | '/payables'
@@ -26,6 +27,7 @@ export type MenuPath =
   | '/devices'
   | '/settings'
   | '/subscription'
+  | '/support'
   | '/account'
   | '/status';
 
@@ -62,6 +64,12 @@ export const ERP_MENU: readonly MenuSection[] = [
     en: 'Finance',
     items: [
       { path: '/customers', icon: 'contact', fr: 'Clients', en: 'Customers' },
+      {
+        path: '/collections',
+        icon: 'calendarClock',
+        fr: 'Paiements à encaisser',
+        en: 'Payments to collect',
+      },
       { path: '/expenses', icon: 'receipt', fr: 'Dépenses', en: 'Expenses' },
       { path: '/money', icon: 'wallet', fr: 'Trésorerie', en: 'Money accounts' },
       { path: '/payables', icon: 'fileText', fr: 'Dettes fournisseurs', en: 'Payables' },
@@ -105,6 +113,7 @@ export const ERP_MENU: readonly MenuSection[] = [
     items: [
       { path: '/settings', icon: 'settings', fr: 'Paramètres', en: 'Settings' },
       { path: '/subscription', icon: 'creditCard', fr: 'Abonnement', en: 'Subscription' },
+      { path: '/support', icon: 'message', fr: 'Support', en: 'Support' },
       { path: '/account', icon: 'userRound', fr: 'Mon compte', en: 'My account' },
       { path: '/status', icon: 'activity', fr: 'État du système', en: 'System status' },
     ],
@@ -130,6 +139,7 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
     '/pos',
     '/sync-reviews',
     '/customers',
+    '/collections',
     '/expenses',
     '/money',
     '/payables',
@@ -140,6 +150,7 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
     '/counts',
     '/catalogue-setup',
     '/staff-profiles',
+    '/support',
     '/account',
     '/status',
   ],
@@ -147,6 +158,7 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
     '/',
     '/pos',
     '/customers',
+    '/collections',
     '/reports',
     '/inventory',
     '/settings',
@@ -157,6 +169,7 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
     '/',
     '/pos',
     '/customers',
+    '/collections',
     '/expenses',
     '/money',
     '/payables',
