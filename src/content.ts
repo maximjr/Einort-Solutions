@@ -94,10 +94,6 @@ export interface Copy {
     shops: (n: number) => string;
     unlimited: string;
     cta: string;
-    payTitle: string;
-    payText: string;
-    payMethods: readonly string[];
-    paySteps: readonly string[];
   };
   readonly ways: { title: string; online: Way; custom: Way };
   readonly faq: { title: string; items: readonly Qa[]; moreTitle: string; moreText: string };
@@ -261,14 +257,6 @@ export const COPY: Record<Lang, Copy> = {
       shops: (n) => (n === 1 ? '1 boutique' : `${n} boutiques`),
       unlimited: 'Produits illimités',
       cta: 'Essayer 7 jours gratuits',
-      payTitle: 'Comment payer',
-      payText: "Par Orange Money ou MTN Mobile Money, au nom d'EINORT SOLUTIONS.",
-      payMethods: ['Orange Money', 'MTN Mobile Money'],
-      paySteps: [
-        'Envoyez le montant de votre formule.',
-        'Envoyez-nous la référence de la transaction.',
-        'EINORT enregistre le paiement et active votre période.',
-      ],
     },
     ways: {
       title: "Deux façons de l'utiliser",
@@ -473,14 +461,6 @@ export const COPY: Record<Lang, Copy> = {
       shops: (n) => (n === 1 ? '1 shop' : `${n} shops`),
       unlimited: 'Unlimited products',
       cta: 'Try it free for 7 days',
-      payTitle: 'How to pay',
-      payText: 'By Orange Money or MTN Mobile Money, to EINORT SOLUTIONS.',
-      payMethods: ['Orange Money', 'MTN Mobile Money'],
-      paySteps: [
-        'Send the amount for your plan.',
-        'Send us the transaction reference.',
-        'EINORT records the payment and starts your period.',
-      ],
     },
     ways: {
       title: 'Two ways to run it',

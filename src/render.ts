@@ -462,14 +462,6 @@ ${rolePanels}
 <ul class="plans" data-plans>
 ${plans}
 </ul>
-<div class="pay">
-<div class="pay-head">
-<h3>${tx(t.prices.payTitle)}</h3>
-<p>${tx(t.prices.payText)}</p>
-<ul class="pay-methods">${t.prices.payMethods.map((m) => `<li>${icon('smartphone', 16)}<span>${tx(m)}</span></li>`).join('')}</ul>
-</div>
-<ol class="pay-steps">${steps(t.prices.paySteps)}</ol>
-</div>
 </div>
 </section>
 
