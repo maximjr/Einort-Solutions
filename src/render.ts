@@ -301,12 +301,14 @@ ${media}</li>`;
     const featured = i === 1;
     return `<li class="plan${featured ? ' plan-featured' : ''}" data-reveal>
 <h3>${tx(p.name)}</h3>
+<p class="plan-for">${tx(t.prices.audience[p.code])}</p>
 <p class="price"><span class="amount" data-m="${esc(m)}" data-y="${esc(y)}">${esc(m)}</span> <span class="unit" data-m="${tx(t.prices.perMonth)}" data-y="${tx(t.prices.perYearUnit)}">${tx(t.prices.perMonth)}</span></p>
 <p class="price-alt" data-m="${tx(t.prices.perYear(y))}" data-y="${tx(t.prices.yearlyNote)}">${tx(t.prices.perYear(y))}</p>
 <ul class="plan-rows">
 <li>${icon('users', 18)}<span>${tx(t.prices.users(p.users))}</span></li>
 <li>${icon('store', 18)}<span>${tx(t.prices.shops(p.shops))}</span></li>
 <li>${icon('package', 18)}<span>${tx(t.prices.unlimited)}</span></li>
+<li>${icon('message', 18)}<span>${tx(t.prices.support[p.code])}</span></li>
 </ul>
 <a class="btn ${featured ? 'btn-primary' : 'btn-outline'}" href="${esc(signUpUrl)}">${tx(t.prices.cta)}</a>
 </li>`;
@@ -462,6 +464,10 @@ ${rolePanels}
 <ul class="plans" data-plans>
 ${plans}
 </ul>
+<div class="plan-every" data-reveal>
+<h3>${tx(t.prices.everyTitle)}</h3>
+<ul>${t.prices.every.map((f) => `<li>${icon('check', 18)}<span>${tx(f)}</span></li>`).join('')}</ul>
+</div>
 </div>
 </section>
 

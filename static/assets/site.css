@@ -1438,6 +1438,49 @@ button {
   margin-top: auto;
   width: 100%;
 }
+.plan-for {
+  margin-top: calc(-1 * var(--s-2));
+  color: var(--muted);
+  font-size: var(--fs-small);
+  max-width: 34ch;
+}
+.plan-featured .plan-for {
+  color: var(--on-dark-muted);
+}
+.plan-every {
+  margin-top: var(--s-6);
+  padding: clamp(1.5rem, 1.1rem + 1vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--paper);
+}
+.plan-every h3 {
+  margin-bottom: var(--s-4);
+}
+.plan-every ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3) var(--s-5);
+}
+.plan-every li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.plan-every .icon {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--blue);
+}
+@media (max-width: 999px) {
+  .plan-every {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .plan-every ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 999px) {
   .plans {
     grid-template-columns: minmax(0, 1fr);

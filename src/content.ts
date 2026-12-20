@@ -1,4 +1,7 @@
 import type { RoleCode } from './erp-menu.ts';
+import type { Plan } from './plans.ts';
+
+type PlanCode = Plan['code'];
 
 /**
  * Every word on the landing page, in French and English. Base text approved by EINORT with the
@@ -94,6 +97,13 @@ export interface Copy {
     shops: (n: number) => string;
     unlimited: string;
     cta: string;
+    /** Who each plan is for, by plan code. */
+    audience: Readonly<Record<PlanCode, string>>;
+    /** The support each plan comes with, by plan code. */
+    support: Readonly<Record<PlanCode, string>>;
+    everyTitle: string;
+    /** Features in the app today, the same on every plan (EINORT 2026-12-20). */
+    every: readonly string[];
   };
   readonly ways: { title: string; online: Way; custom: Way };
   readonly faq: { title: string; items: readonly Qa[]; moreTitle: string; moreText: string };
@@ -257,6 +267,32 @@ export const COPY: Record<Lang, Copy> = {
       shops: (n) => (n === 1 ? '1 boutique' : `${n} boutiques`),
       unlimited: 'Produits illimités',
       cta: 'Essayer 7 jours gratuits',
+      audience: {
+        STARTER: 'Pour une petite boutique, un mini-market ou une entreprise qui démarre.',
+        BUSINESS:
+          'Pour une entreprise qui grandit, avec plusieurs employés et deux points de vente.',
+        PROFESSIONAL: 'Pour un supermarché ou une enseigne qui gère plusieurs points de vente.',
+      },
+      support: {
+        STARTER: 'Assistance par WhatsApp et e-mail',
+        BUSINESS: 'Assistance prioritaire',
+        PROFESSIONAL: 'Assistance prioritaire et mise en route accompagnée',
+      },
+      everyTitle: 'Inclus dans toutes les formules',
+      every: [
+        'Caisse qui marche même sans internet',
+        'Tickets 58 / 80 mm et en PDF',
+        'Produits, variantes et codes-barres',
+        'Réceptions, ajustements et inventaires de stock',
+        'Alertes de stock bas, aussi sur le téléphone',
+        'Valeur du stock',
+        'Sessions de caisse et rapport Z de fin de journée',
+        'Clients, ventes à crédit et échéanciers',
+        'Dépenses, factures et paiements fournisseurs',
+        'Retours et remboursements',
+        'Rapports de ventes et exports',
+        'Rôles, permissions et journal des actions',
+      ],
     },
     ways: {
       title: "Deux façons de l'utiliser",
@@ -461,6 +497,31 @@ export const COPY: Record<Lang, Copy> = {
       shops: (n) => (n === 1 ? '1 shop' : `${n} shops`),
       unlimited: 'Unlimited products',
       cta: 'Try it free for 7 days',
+      audience: {
+        STARTER: 'For a small shop, a mini-market or a business just starting out.',
+        BUSINESS: 'For a growing business with several staff and two outlets.',
+        PROFESSIONAL: 'For a supermarket or a retailer running several outlets.',
+      },
+      support: {
+        STARTER: 'Support by WhatsApp and email',
+        BUSINESS: 'Priority support',
+        PROFESSIONAL: 'Priority support and guided set-up',
+      },
+      everyTitle: 'Included on every plan',
+      every: [
+        'Till that works without internet',
+        'Receipts on 58 / 80 mm printers and as PDF',
+        'Products, variants and barcodes',
+        'Stock receiving, adjustments and counts',
+        'Low-stock alerts, on your phone too',
+        'Stock value',
+        'Cash sessions and end-of-day Z report',
+        'Customers, credit sales and payment plans',
+        'Expenses, supplier bills and payments',
+        'Returns and refunds',
+        'Sales reports and exports',
+        'Roles, permissions and an activity log',
+      ],
     },
     ways: {
       title: 'Two ways to run it',
