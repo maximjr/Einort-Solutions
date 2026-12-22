@@ -96,6 +96,9 @@ export interface Copy {
     users: (n: number) => string;
     shops: (n: number) => string;
     unlimited: string;
+    /** The paid modules' rows on each plan card: included, or not included. */
+    purchase: string;
+    accounting: string;
     cta: string;
     /** Who each plan is for, by plan code. */
     audience: Readonly<Record<PlanCode, string>>;
@@ -255,7 +258,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     prices: {
       title: 'Des prix simples, en FCFA',
-      lead: "Payez au mois, ou à l'année pour le prix de 10 mois. Produits illimités dans toutes les formules. 7 jours d'essai gratuit.",
+      lead: "Payez au mois, ou à l'année pour le prix de 10 mois. Produits illimités dans toutes les formules ; achats et comptabilité avec Business et Professional. 7 jours d'essai gratuit.",
       billingLabel: 'Facturation',
       monthly: 'Mensuel',
       yearly: 'Annuel',
@@ -266,6 +269,8 @@ export const COPY: Record<Lang, Copy> = {
       users: (n) => `${n} utilisateurs`,
       shops: (n) => (n === 1 ? '1 boutique' : `${n} boutiques`),
       unlimited: 'Produits illimités',
+      purchase: 'Achats et fournisseurs',
+      accounting: 'Comptabilité',
       cta: 'Essayer 7 jours gratuits',
       audience: {
         STARTER: 'Pour une petite boutique, un mini-market ou une entreprise qui démarre.',
@@ -485,7 +490,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     prices: {
       title: 'Simple prices, in FCFA',
-      lead: 'Pay monthly, or yearly for the price of 10 months. Unlimited products on every plan. 7-day free trial.',
+      lead: 'Pay monthly, or yearly for the price of 10 months. Unlimited products on every plan; purchasing and accounting with Business and Professional. 7-day free trial.',
       billingLabel: 'Billing',
       monthly: 'Monthly',
       yearly: 'Yearly',
@@ -496,6 +501,8 @@ export const COPY: Record<Lang, Copy> = {
       users: (n) => `${n} users`,
       shops: (n) => (n === 1 ? '1 shop' : `${n} shops`),
       unlimited: 'Unlimited products',
+      purchase: 'Purchasing and suppliers',
+      accounting: 'Accounting',
       cta: 'Try it free for 7 days',
       audience: {
         STARTER: 'For a small shop, a mini-market or a business just starting out.',

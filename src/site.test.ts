@@ -78,6 +78,24 @@ describe("prices", () => {
     }
     expect(COPY.fr.prices.every).toHaveLength(COPY.en.prices.every.length);
   });
+
+  it("list Purchasing and Accounting on the Business and Professional cards only", () => {
+    expect(PLANS.map((p) => [p.code, p.modules])).toEqual([
+      ["STARTER", false],
+      ["BUSINESS", true],
+      ["PROFESSIONAL", true],
+    ]);
+    for (const lang of LANGS) {
+      const p = COPY[lang].prices;
+      const cards = pages[lang].split('class="plan-rows"').slice(1);
+      expect(cards).toHaveLength(3);
+      for (const [i, plan] of PLANS.entries()) {
+        const card = cards[i]!.split("</ul>")[0]!;
+        expect(card.includes(esc(p.purchase)), plan.code).toBe(plan.modules);
+        expect(card.includes(esc(p.accounting)), plan.code).toBe(plan.modules);
+      }
+    }
+  });
 });
 
 describe("text", () => {

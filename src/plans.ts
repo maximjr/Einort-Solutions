@@ -11,15 +11,24 @@ export interface Plan {
   readonly monthlyXaf: number;
   readonly users: number;
   readonly shops: number;
+  /** Purchase and Accounting modules included (EINORT 2026-12-22: Business and Professional). */
+  readonly modules: boolean;
 }
 
 export const MONTHS_PAID_PER_YEAR = 10;
 export const TRIAL_DAYS = 7;
 
 export const PLANS: readonly Plan[] = [
-  { code: 'STARTER', name: 'Starter', monthlyXaf: 7_500, users: 2, shops: 1 },
-  { code: 'BUSINESS', name: 'Business', monthlyXaf: 15_000, users: 5, shops: 2 },
-  { code: 'PROFESSIONAL', name: 'Professional', monthlyXaf: 25_000, users: 15, shops: 5 },
+  { code: 'STARTER', name: 'Starter', monthlyXaf: 7_500, users: 2, shops: 1, modules: false },
+  { code: 'BUSINESS', name: 'Business', monthlyXaf: 15_000, users: 5, shops: 2, modules: true },
+  {
+    code: 'PROFESSIONAL',
+    name: 'Professional',
+    monthlyXaf: 25_000,
+    users: 15,
+    shops: 5,
+    modules: true,
+  },
 ];
 
 export function yearlyXaf(plan: Plan): number {

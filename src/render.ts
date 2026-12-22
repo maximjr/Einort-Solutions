@@ -308,6 +308,12 @@ ${media}</li>`;
 <li>${icon('users', 18)}<span>${tx(t.prices.users(p.users))}</span></li>
 <li>${icon('store', 18)}<span>${tx(t.prices.shops(p.shops))}</span></li>
 <li>${icon('package', 18)}<span>${tx(t.prices.unlimited)}</span></li>
+${
+  p.modules
+    ? `<li>${icon('cart', 18)}<span>${tx(t.prices.purchase)}</span></li>
+<li>${icon('chart', 18)}<span>${tx(t.prices.accounting)}</span></li>`
+    : ''
+}
 <li>${icon('message', 18)}<span>${tx(t.prices.support[p.code])}</span></li>
 </ul>
 <a class="btn ${featured ? 'btn-primary' : 'btn-outline'}" href="${esc(signUpUrl)}">${tx(t.prices.cta)}</a>
