@@ -59,6 +59,7 @@ export type MenuPath =
   | '/settings'
   | '/subscription'
   | '/support'
+  | '/activity'
   | '/account'
   | '/status';
 
@@ -288,6 +289,7 @@ export const ERP_MENU: readonly MenuSection[] = [
       { path: '/settings', icon: 'settings', fr: 'Paramètres', en: 'Settings' },
       { path: '/subscription', icon: 'creditCard', fr: 'Abonnement', en: 'Subscription' },
       { path: '/support', icon: 'message', fr: 'Support', en: 'Support' },
+      { path: '/activity', icon: 'history', fr: 'Journal d’activité', en: 'Activity log' },
       { path: '/account', icon: 'userRound', fr: 'Mon compte', en: 'My account' },
       { path: '/status', icon: 'activity', fr: 'État du système', en: 'System status' },
     ],
