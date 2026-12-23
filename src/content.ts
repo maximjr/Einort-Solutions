@@ -96,6 +96,7 @@ export interface Copy {
     users: (n: number) => string;
     shops: (n: number) => string;
     unlimited: string;
+    posInventory: string;
     /** The paid modules' rows on each plan card: included, or not included. */
     purchase: string;
     accounting: string;
@@ -269,6 +270,7 @@ export const COPY: Record<Lang, Copy> = {
       users: (n) => `${n} utilisateurs`,
       shops: (n) => (n === 1 ? '1 boutique' : `${n} boutiques`),
       unlimited: 'Produits illimités',
+      posInventory: 'Point de vente et stock',
       purchase: 'Achats et fournisseurs',
       accounting: 'Comptabilité',
       cta: 'Essayer 7 jours gratuits',
@@ -501,6 +503,7 @@ export const COPY: Record<Lang, Copy> = {
       users: (n) => `${n} users`,
       shops: (n) => (n === 1 ? '1 shop' : `${n} shops`),
       unlimited: 'Unlimited products',
+      posInventory: 'POS and Inventory',
       purchase: 'Purchasing and suppliers',
       accounting: 'Accounting',
       cta: 'Try it free for 7 days',

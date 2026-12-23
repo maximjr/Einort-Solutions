@@ -66,6 +66,18 @@ describe("prices", () => {
     }
   });
 
+  it("list POS and Inventory on every card", () => {
+    for (const lang of LANGS) {
+      const cards = pages[lang].split('class="plan-rows"').slice(1);
+      expect(cards).toHaveLength(3);
+      for (const card of cards) {
+        expect(card.split("</ul>")[0]).toContain(
+          esc(COPY[lang].prices.posInventory),
+        );
+      }
+    }
+  });
+
   it("say who each plan is for, its support, and what every plan includes", () => {
     for (const lang of LANGS) {
       const p = COPY[lang].prices;

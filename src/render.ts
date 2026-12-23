@@ -308,6 +308,7 @@ ${media}</li>`;
 <li>${icon('users', 18)}<span>${tx(t.prices.users(p.users))}</span></li>
 <li>${icon('store', 18)}<span>${tx(t.prices.shops(p.shops))}</span></li>
 <li>${icon('package', 18)}<span>${tx(t.prices.unlimited)}</span></li>
+<li>${icon('receipt', 18)}<span>${tx(t.prices.posInventory)}</span></li>
 ${
   p.modules
     ? `<li>${icon('cart', 18)}<span>${tx(t.prices.purchase)}</span></li>
