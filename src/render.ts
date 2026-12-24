@@ -143,9 +143,7 @@ interface Chrome {
 function chrome(lang: Lang, links: Links, pathFor: (l: Lang) => string): Chrome {
   const t = COPY[lang];
   const tx = (text: string) => esc(lang === 'fr' ? frenchSpaces(text) : text);
-  const u = new URL(links.signUp);
-  u.searchParams.set('lang', lang);
-  const signUpUrl = u.toString();
+  const signUpUrl = links.signUp;
   const tel = `tel:+${digits(links.phone)}`;
   const wa = `https://wa.me/${digits(links.whatsapp)}`;
   const mail = `mailto:${esc(links.email)}`;
@@ -220,12 +218,7 @@ export function renderPage(lang: Lang, links: Links): string {
   const tx = (text: string) => esc(lang === 'fr' ? frenchSpaces(text) : text);
   const url = links.site + pagePath(lang);
   const ogImage = `${links.site}/assets/og-${lang}.png`;
-  // Sign-up opens in this page's language (ADR 0041).
-  const signUpUrl = (() => {
-    const u = new URL(links.signUp);
-    u.searchParams.set('lang', lang);
-    return u.toString();
-  })();
+  const signUpUrl = links.signUp;
   const tel = `tel:+${digits(links.phone)}`;
   const wa = `https://wa.me/${digits(links.whatsapp)}`;
   const mail = `mailto:${esc(links.email)}`;

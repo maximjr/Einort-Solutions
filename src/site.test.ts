@@ -180,15 +180,15 @@ describe("links", () => {
 
   it("send the trial buttons to sign-up and sign-in to the ERP, never to the demo", () => {
     for (const lang of LANGS) {
-      // Sign-up opens in the page's language (ADR 0041); the demo is kept for EINORT only.
-      const signUp = new URL(links.signUp);
-      signUp.searchParams.set("lang", lang);
-      expect(pages[lang]).toContain(`href="${signUp.toString()}"`);
+      // One address for both (EINORT, 2026-12-24); the demo is kept for EINORT only.
+      expect(pages[lang]).toContain(`href="${links.signUp}"`);
+      expect(pages[lang]).not.toMatch(/\/register|einort-client/);
       expect(pages[lang]).toContain(`href="${links.signIn}"`);
       expect(pages[lang]).not.toMatch(/erp-demo|[?&]role=/);
       expect(pages[lang]).not.toMatch(/\bd[ée]mo\b/i);
     }
-    expect(links.signUp).toMatch(/\/register$/);
+    expect(links.signUp).toBe("https://erp.einortsolutions.com/");
+    expect(links.signIn).toBe(links.signUp);
   });
 
   it("dial and message the numbers EINORT gave", () => {

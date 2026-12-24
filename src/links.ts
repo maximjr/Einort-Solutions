@@ -5,7 +5,7 @@
 export interface Links {
   /** Public address of this site, used for canonical links and the sitemap. No trailing slash. */
   readonly site: string;
-  /** Where a new business signs up for its free trial (ADR 0041, Vercel project einort-client). */
+  /** Where the free-trial buttons go: EINORT wants the ERP's front page, which links to sign-up. */
   readonly signUp: string;
   /** Where existing businesses sign in (Vercel project einort-client). */
   readonly signIn: string;
@@ -16,8 +16,8 @@ export interface Links {
 
 export const DEFAULT_LINKS: Links = {
   site: 'https://einortsolutions.com',
-  signUp: 'https://erp.einortsolutions.com/register',
-  signIn: 'https://erp.einortsolutions.com',
+  signUp: 'https://erp.einortsolutions.com/',
+  signIn: 'https://erp.einortsolutions.com/',
   phone: '+237 686 661 578',
   // As supplied by EINORT on 2026-12-13. Cameroon numbers have nine digits after +237 and this
   // has eight: EINORT is asked to confirm it before the page goes live.
