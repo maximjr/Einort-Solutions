@@ -16,8 +16,8 @@ export interface Links {
 
 export const DEFAULT_LINKS: Links = {
   site: 'https://einort-solutions.vercel.app',
-  signUp: 'https://einort-client.vercel.app/register',
-  signIn: 'https://einort-client.vercel.app',
+  signUp: 'https://erp.einortsolutions.com/register',
+  signIn: 'https://erp.einortsolutions.com',
   phone: '+237 686 661 578',
   // As supplied by EINORT on 2026-12-13. Cameroon numbers have nine digits after +237 and this
   // has eight: EINORT is asked to confirm it before the page goes live.
