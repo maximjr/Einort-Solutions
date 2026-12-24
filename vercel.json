@@ -18,12 +18,17 @@
       "permanent": false
     },
     {
-      "source": "/:lang(fr|en)/(services|insights|industries)(/.*)?",
+      "source": "/:lang(fr|en)/(services|insights|industries|case-studies)(/.*)?",
       "destination": "/:lang/",
       "permanent": true
     },
     {
-      "source": "/(customer-relationship-management|elementor-1472|human-resources-management|project-managment|supply-chain-management|about|services)(/?)",
+      "source": "/(customer-relationship-management|elementor-1472|human-resources-management|project-managment|supply-chain-management|about)(/?)",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/(services|insights|industries|case-studies|category)(/.*)?",
       "destination": "/en/",
       "permanent": true
     },

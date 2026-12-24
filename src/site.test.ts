@@ -406,7 +406,7 @@ describe("search engines", () => {
     const old = config.redirects.filter(
       (r: { permanent: boolean }) => r.permanent,
     );
-    expect(old).toHaveLength(4);
+    expect(old).toHaveLength(5);
     const to = (path: string) =>
       old.find((r: { source: string }) =>
         new RegExp(`^${r.source.replace(":lang(", "(")}$`).test(path),
@@ -415,6 +415,9 @@ describe("search engines", () => {
     expect(to("/en/insights/any-article/")).toBe("/:lang/");
     expect(to("/en/industries/finance")).toBe("/:lang/");
     expect(to("/about/")).toBe("/en/");
+    expect(to("/fr/case-studies/fintech-mobile-app")).toBe("/:lang/");
+    expect(to("/industries/real-estate")).toBe("/en/");
+    expect(to("/category/play-spaces/")).toBe("/en/");
     expect(to("/contact")).toBe("/en/#contact");
     expect(to("/cookie-policy")).toBe("/en/privacy/");
     for (const kept of [
