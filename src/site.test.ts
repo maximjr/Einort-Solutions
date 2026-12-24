@@ -219,8 +219,8 @@ describe("links", () => {
     expect(map).toContain(`<loc>${links.site}/en/</loc>`);
     for (const id of LEGAL_IDS)
       expect(map).toContain(`<loc>${links.site}/en/${id}/</loc>`);
-    // 2 languages x (home + 4 legal pages), each with 2 alternates.
-    expect(map.match(/hreflang=/g)).toHaveLength(20);
+    // 13 pages in 2 languages (home, 8 subjects, 4 legal) with 2 alternates, 2 French guides with 1.
+    expect(map.match(/hreflang=/g)).toHaveLength(54);
   });
 });
 

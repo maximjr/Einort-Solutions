@@ -4,6 +4,17 @@ import { ICONS, type Icon } from './icons.ts';
 import { digits, type Links } from './links.ts';
 import { PLANS, formatXaf, yearlyXaf } from './plans.ts';
 import { LEGAL, LEGAL_IDS, LEGAL_UPDATED_ISO, type LegalId } from './legal.ts';
+import {
+  TOPICS,
+  TOPIC_IDS,
+  TOPIC_META,
+  TOPIC_UI,
+  topicPage,
+  topicPath,
+  topicsIn,
+  type TopicId,
+  type TopicSection,
+} from './topics.ts';
 
 /** Escapes text for HTML element content and double-quoted attribute values. */
 export function esc(text: string): string {
@@ -42,6 +53,9 @@ export const SHOTS: Record<ShotId, { widths: readonly number[]; w: number; h: nu
   cart: { widths: [560], w: 560, h: 739 },
   alerts: { widths: [560], w: 560, h: 294 },
   mpos: { widths: [600], w: 600, h: 1128 },
+  accounting: { widths: [640, 1100], w: 1100, h: 692 },
+  order: { widths: [640, 1100], w: 1100, h: 733 },
+  invoices: { widths: [640, 1100], w: 1100, h: 394 },
 };
 
 export function shotFile(lang: Lang, id: ShotId, width: number): string {
@@ -201,8 +215,14 @@ function renderFooter(lang: Lang, links: Links, pathFor: (l: Lang) => string): s
 ${langSwitch('lang lang-foot')}
 </div>
 <nav class="foot-col" aria-label="${tx(t.footer.product)}"><p class="foot-title">${tx(t.footer.product)}</p>${navLinks}</nav>
+<nav class="foot-col" aria-label="${tx(TOPIC_UI[lang].solutions)}"><p class="foot-title">${tx(TOPIC_UI[lang].solutions)}</p>${topicsIn(
+    lang,
+  )
+    .filter((id) => TOPIC_META[id].kind !== 'guide')
+    .map((id) => `<a href="${topicPath(lang, id)}">${tx(topicPage(lang, id).link)}</a>`)
+    .join('')}</nav>
 <nav class="foot-col" aria-label="${tx(t.footer.access)}"><p class="foot-title">${tx(t.footer.access)}</p><a href="${esc(signUpUrl)}">${tx(t.startTrial)}</a><a href="${esc(links.signIn)}">${tx(t.signIn)}</a></nav>
-<div class="foot-col"><p class="foot-title">${tx(t.footer.contact)}</p><a href="${tel}" class="nowrap">${esc(links.phone)}</a><a href="${wa}">${tx(t.contact.whatsapp)}</a><a href="${mail}">${esc(links.email)}</a></div>
+<div class="foot-col"><p class="foot-title">${tx(t.footer.contact)}</p><a href="${tel}" class="nowrap">${esc(links.phone)}</a><a href="${wa}">${tx(t.contact.whatsapp)}</a><a href="${mail}"><span>${esc(links.email).replace('@', '<wbr>@')}</span></a></div>
 </div>
 <div class="wrap foot-bottom">
 <p>© 2026 EINORT SOLUTIONS</p>
@@ -214,6 +234,30 @@ ${LEGAL_IDS.map((id) => `<li><a href="${legalPath(lang, id)}">${tx(LEGAL[lang].l
 </footer>`;
 }
 
+/** The closing band with EINORT's contact details; `primary` is its main button. */
+function renderContact(lang: Lang, links: Links, primary: string): string {
+  const { t, tx, tel, wa, mail } = chrome(lang, links, pagePath);
+  return `<section id="contact" class="contact" aria-labelledby="contact-title">
+<div class="wrap">
+<div class="contact-card">
+<div class="contact-copy">
+<h2 id="contact-title">${tx(t.contact.title)}</h2>
+<p class="section-lead">${tx(t.contact.lead)}</p>
+<div class="cta-row">
+${primary}
+<a class="btn btn-ghost-dark btn-lg" href="${wa}">${tx(t.contact.whatsapp)}</a>
+</div>
+</div>
+<ul class="contact-list">
+<li><a href="${tel}">${icon('phone', 20)}<span><span class="c-label">${tx(t.contact.phone)}</span><span class="c-value nowrap">${esc(links.phone)}</span></span></a></li>
+<li><a href="${wa}">${icon('message', 20)}<span><span class="c-label">${tx(t.contact.whatsapp)}</span><span class="c-value nowrap">${esc(links.whatsapp)}</span></span></a></li>
+<li><a href="${mail}">${icon('mail', 20)}<span><span class="c-label">${tx(t.contact.email)}</span><span class="c-value">${esc(links.email).replace('@', '<wbr>@')}</span></span></a></li>
+</ul>
+</div>
+</div>
+</section>`;
+}
+
 export function renderPage(lang: Lang, links: Links): string {
   const t = COPY[lang];
   // Page text, escaped; in French the space before ? ! : ; never breaks.
@@ -221,7 +265,6 @@ export function renderPage(lang: Lang, links: Links): string {
   const url = links.site + pagePath(lang);
   const ogImage = `${links.site}/assets/og-${lang}.png`;
   const signUpUrl = links.signUp;
-  const tel = `tel:+${digits(links.phone)}`;
   const wa = `https://wa.me/${digits(links.whatsapp)}`;
   const mail = `mailto:${esc(links.email)}`;
   const fromPrice = formatXaf(PLANS[0]?.monthlyXaf ?? 0, lang);
@@ -485,6 +528,19 @@ ${way(t.ways.custom, '#contact', 'server', 'way-custom')}
 </div>
 </section>
 
+<section id="solutions" class="section solutions" aria-labelledby="solutions-title">
+<div class="wrap solutions-grid">
+<div>
+<h2 id="solutions-title">${tx(t.solutions.title)}</h2>
+${t.solutions.text.map((p) => `<p>${tx(p)}</p>`).join('\n')}
+</div>
+<nav aria-label="${tx(t.solutions.listTitle)}">
+<h3>${tx(t.solutions.listTitle)}</h3>
+${topicLinks(lang, topicsIn(lang))}
+</nav>
+</div>
+</section>
+
 <section id="questions" class="section faq" aria-labelledby="faq-title">
 <div class="wrap faq-grid">
 <div class="faq-side">
@@ -498,25 +554,7 @@ ${faq}
 </div>
 </section>
 
-<section id="contact" class="contact" aria-labelledby="contact-title">
-<div class="wrap">
-<div class="contact-card">
-<div class="contact-copy">
-<h2 id="contact-title">${tx(t.contact.title)}</h2>
-<p class="section-lead">${tx(t.contact.lead)}</p>
-<div class="cta-row">
-<a class="btn btn-primary btn-lg" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>
-<a class="btn btn-ghost-dark btn-lg" href="${wa}">${tx(t.contact.whatsapp)}</a>
-</div>
-</div>
-<ul class="contact-list">
-<li><a href="${tel}">${icon('phone', 20)}<span><span class="c-label">${tx(t.contact.phone)}</span><span class="c-value nowrap">${esc(links.phone)}</span></span></a></li>
-<li><a href="${wa}">${icon('message', 20)}<span><span class="c-label">${tx(t.contact.whatsapp)}</span><span class="c-value nowrap">${esc(links.whatsapp)}</span></span></a></li>
-<li><a href="${mail}">${icon('mail', 20)}<span><span class="c-label">${tx(t.contact.email)}</span><span class="c-value">${esc(links.email).replace('@', '<wbr>@')}</span></span></a></li>
-</ul>
-</div>
-</div>
-</section>
+${renderContact(lang, links, `<a class="btn btn-primary btn-lg" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>`)}
 </main>
 
 ${renderFooter(lang, links, pagePath)}
@@ -619,6 +657,217 @@ ${renderFooter(lang, links, pathFor)}
 `;
 }
 
+/** Links to subject pages, each with its icon. */
+function topicLinks(lang: Lang, ids: readonly TopicId[]): string {
+  return `<ul class="topic-links">${ids
+    .map(
+      (id) =>
+        `<li><a href="${topicPath(lang, id)}">${icon(TOPIC_META[id].icon, 20)}<span>${topicText(lang, topicPage(lang, id).link)}</span></a></li>`,
+    )
+    .join('')}</ul>`;
+}
+
+/** Subject page text: escaped, curly apostrophes, French spaces and thousands that never break. */
+function topicText(lang: Lang, raw: string): string {
+  const text = raw.replace(/'/g, '’');
+  if (lang === 'en') return esc(text);
+  return esc(frenchSpaces(text).replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0'));
+}
+
+function renderTopicSection(lang: Lang, sec: TopicSection, n: number): string {
+  const tx = (text: string) => topicText(lang, text);
+  const paras = (list: readonly string[] = []) => list.map((p) => `<p>${tx(p)}</p>`).join('\n');
+  const items = (list: readonly string[]) => list.map((i) => `<li>${tx(i)}</li>`).join('');
+  const list = sec.list ? `<ul class="topic-list">${items(sec.list)}</ul>` : '';
+  const steps = sec.steps ? `<ol class="topic-steps">${items(sec.steps)}</ol>` : '';
+  const head = sec.table?.head ?? [];
+  // On a phone each row becomes a block, and data-h repeats the column's name.
+  const table = sec.table
+    ? `<table class="topic-table"><thead><tr>${head
+        .map((h) => `<th scope="col">${tx(h)}</th>`)
+        .join('')}</tr></thead><tbody>${sec.table.rows
+        .map(
+          (row) =>
+            `<tr>${row
+              .map((cell, i) =>
+                i === 0
+                  ? `<th scope="row">${tx(cell)}</th>`
+                  : `<td data-h="${tx(`${head[i] ?? ''}${lang === 'fr' ? ' :' : ':'}`)}">${tx(cell)}</td>`,
+              )
+              .join('')}</tr>`,
+        )
+        .join('')}</tbody></table>`
+    : '';
+  return `<section class="topic-row" aria-labelledby="t${n}">
+<h2 id="t${n}">${tx(sec.h)}</h2>
+<div class="topic-body">
+${[paras(sec.p), list, steps, table, paras(sec.end)].filter(Boolean).join('\n')}
+</div>
+</section>`;
+}
+
+function topicJsonLd(lang: Lang, id: TopicId, links: Links): string {
+  const page = topicPage(lang, id);
+  const url = links.site + topicPath(lang, id);
+  const org = { '@type': 'Organization', name: 'EINORT SOLUTIONS', url: links.site };
+  const kind = TOPIC_META[id].kind;
+  const about =
+    kind === 'guide'
+      ? {
+          '@type': 'Article',
+          headline: page.h1,
+          image: `${links.site}/assets/og-${lang}.png`,
+          author: org,
+          publisher: org,
+        }
+      : kind === 'service'
+        ? {
+            '@type': 'Service',
+            name: page.link,
+            provider: org,
+            areaServed: { '@type': 'Country', name: lang === 'fr' ? 'Cameroun' : 'Cameroon' },
+          }
+        : { '@type': 'WebPage', name: page.h1, publisher: org };
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { ...about, url, description: page.description, inLanguage: lang },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'EINORT ERP',
+            item: links.site + pagePath(lang),
+          },
+          { '@type': 'ListItem', position: 2, name: page.link, item: url },
+        ],
+      },
+    ],
+  };
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+/** One subject page: a part of the ERP, a service, or a guide. */
+export function renderTopicPage(lang: Lang, id: TopicId, links: Links): string {
+  const page = topicPage(lang, id);
+  const meta = TOPIC_META[id];
+  const ui = TOPIC_UI[lang];
+  // A guide in one language only sends the language switch to the other home page.
+  const pathFor = (l: Lang) => topicPath(l, id);
+  const { t, signUpUrl, wa } = chrome(lang, links, pathFor);
+  const tx = (text: string) => topicText(lang, text);
+  const url = links.site + topicPath(lang, id);
+  const langs = LANGS.filter((l) => TOPICS[l][id]);
+  const alternates = langs
+    .map(
+      (l) => `<link rel="alternate" hreflang="${l}" href="${esc(links.site + topicPath(l, id))}">`,
+    )
+    .join('\n');
+
+  const service = meta.kind === 'service';
+  const primary = (cls: string) =>
+    service
+      ? `<a class="btn btn-primary ${cls}" href="${wa}">${tx(ui.serviceCta)}</a>`
+      : `<a class="btn btn-primary ${cls}" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>`;
+  const picture = meta.shot
+    ? `<div class="topic-shot"><div class="frame"><div class="frame-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="frame-url">${icon('lock', 12)}${esc(new URL(links.signIn).host)}</span></div>
+${shot(lang, meta.shot, t.shots[meta.shot], { sizes: '(max-width: 999px) 92vw, 640px', eager: true, priority: true })}</div></div>`
+    : '';
+  const price = (code: string) =>
+    formatXaf(PLANS.find((p) => p.code === code)?.monthlyXaf ?? 0, lang);
+  const planText =
+    meta.plans === 'all'
+      ? ui.planAll(price('STARTER'))
+      : ui.planModules(price('BUSINESS'), price('PROFESSIONAL'));
+  const plan =
+    meta.plans === 'none'
+      ? ''
+      : `<section class="topic-row" aria-labelledby="t-plan">
+<h2 id="t-plan">${tx(ui.planTitle)}</h2>
+<div class="topic-body"><p>${tx(planText)}</p><p><a class="text-link" href="${pagePath(lang)}#prices">${tx(ui.planLink)}</a></p></div>
+</section>`;
+  const faq = page.faq
+    .map(
+      (item) =>
+        `<details><summary><span>${tx(item.q)}</span>${icon('chevronDown', 20, 'icon chev')}</summary><div class="answer"><p>${tx(item.a)}</p></div></details>`,
+    )
+    .join('\n');
+  const related = meta.related.filter((r) => TOPICS[lang][r]).slice(0, 3);
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${tx(page.title)}</title>
+<meta name="description" content="${tx(page.description)}">
+<link rel="canonical" href="${esc(url)}">
+${alternates}
+<link rel="alternate" hreflang="x-default" href="${esc(links.site + topicPath('fr', id))}">
+<meta property="og:type" content="${meta.kind === 'guide' ? 'article' : 'website'}">
+<meta property="og:site_name" content="EINORT ERP">
+<meta property="og:title" content="${tx(page.title)}">
+<meta property="og:description" content="${tx(page.description)}">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:locale" content="${lang === 'fr' ? 'fr_CM' : 'en_CM'}">
+<meta property="og:image" content="${esc(`${links.site}/assets/og-${lang}.png`)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${tx(t.ogAlt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d1a">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/js/site.js" defer></script>
+<script type="application/ld+json">${topicJsonLd(lang, id, links)}</script>
+</head>
+<body class="legal-body">
+<a class="skip" href="#main">${tx(t.skip)}</a>
+${renderHeader(lang, links, pathFor)}
+
+<main id="main">
+<div class="topic-hero${meta.shot ? ' has-shot' : ''}">
+<div class="wrap topic-hero-grid">
+<div class="topic-copy">
+<nav class="topic-trail" aria-label="${tx(ui.trail)}"><ol><li><a href="${pagePath(lang)}">${tx(ui.home)}</a></li><li aria-current="page">${tx(page.link)}</li></ol></nav>
+<h1>${tx(page.h1)}</h1>
+<p class="lead">${tx(page.lead)}</p>
+<div class="cta-row">
+${primary('btn-lg')}
+<a class="btn btn-ghost-dark btn-lg" href="#contact">${tx(t.contactUs)}</a>
+</div>
+</div>
+${picture}
+</div>
+</div>
+<div class="wrap topic-doc">
+${page.sections.map((sec, i) => renderTopicSection(lang, sec, i + 1)).join('\n')}
+${plan}
+<section class="topic-row" aria-labelledby="t-faq">
+<h2 id="t-faq">${tx(ui.questions)}</h2>
+<div class="topic-body faq-list">
+${faq}
+</div>
+</section>
+<nav class="topic-row" aria-labelledby="t-next">
+<h2 id="t-next">${tx(ui.related)}</h2>
+<div class="topic-body">${topicLinks(lang, related)}</div>
+</nav>
+</div>
+${renderContact(lang, links, primary('btn-lg'))}
+</main>
+
+${renderFooter(lang, links, pathFor)}
+</body>
+</html>
+`;
+}
+
 export function renderSitemap(links: Links): string {
   const urls = LANGS.map((lang) => {
     const alts = LANGS.map(
@@ -626,6 +875,16 @@ export function renderSitemap(links: Links): string {
         `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(links.site + pagePath(l))}"/>`,
     ).join('');
     return `<url><loc>${esc(links.site + pagePath(lang))}</loc>${alts}</url>`;
+  }).join('\n');
+  const topicUrls = TOPIC_IDS.flatMap((id) => {
+    const langs = LANGS.filter((l) => TOPICS[l][id]);
+    const alts = langs
+      .map(
+        (l) =>
+          `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(links.site + topicPath(l, id))}"/>`,
+      )
+      .join('');
+    return langs.map((l) => `<url><loc>${esc(links.site + topicPath(l, id))}</loc>${alts}</url>`);
   }).join('\n');
   const legalUrls = LEGAL_IDS.flatMap((id) =>
     LANGS.map((lang) => {
@@ -639,6 +898,7 @@ export function renderSitemap(links: Links): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
+${topicUrls}
 ${legalUrls}
 </urlset>
 `;

@@ -16,7 +16,9 @@ import {
   renderPage,
   renderRobots,
   renderSitemap,
+  renderTopicPage,
 } from '../src/render.ts';
+import { topicPath, topicsIn } from '../src/topics.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -53,16 +55,18 @@ const versioned = (html: string) =>
     return `${attr}="${path}?v=${hash}"`;
   });
 
-for (const lang of LANGS) {
-  const dir = join(dist, pagePath(lang));
+let pages = 0;
+function write(path: string, html: string) {
+  const dir = join(dist, path);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), versioned(renderPage(lang, links)));
-  for (const id of LEGAL_IDS) {
-    const legalDir = join(dist, legalPath(lang, id));
-    mkdirSync(legalDir, { recursive: true });
-    writeFileSync(join(legalDir, 'index.html'), versioned(renderLegalPage(lang, id, links)));
-  }
+  writeFileSync(join(dir, 'index.html'), versioned(html));
+  pages += 1;
+}
+for (const lang of LANGS) {
+  write(pagePath(lang), renderPage(lang, links));
+  for (const id of LEGAL_IDS) write(legalPath(lang, id), renderLegalPage(lang, id, links));
+  for (const id of topicsIn(lang)) write(topicPath(lang, id), renderTopicPage(lang, id, links));
 }
 writeFileSync(join(dist, 'sitemap.xml'), renderSitemap(links));
 writeFileSync(join(dist, 'robots.txt'), renderRobots(links));
-console.log(`Built ${LANGS.length * (1 + LEGAL_IDS.length)} pages into dist/ for ${links.site}`);
+console.log(`Built ${pages} pages into dist/ for ${links.site}`);

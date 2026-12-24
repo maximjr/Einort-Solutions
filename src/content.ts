@@ -14,7 +14,17 @@ export const LANGS: readonly Lang[] = ['fr', 'en'];
 
 export type FeatureId = 'till' | 'stock' | 'purchases' | 'customers' | 'expenses' | 'reports';
 export type ShotId =
-  'dashboard' | 'cart' | 'alerts' | 'mpos' | 'pos' | 'inventory' | 'reports' | 'customers';
+  | 'dashboard'
+  | 'cart'
+  | 'alerts'
+  | 'mpos'
+  | 'pos'
+  | 'inventory'
+  | 'reports'
+  | 'customers'
+  | 'accounting'
+  | 'order'
+  | 'invoices';
 
 interface Feature {
   readonly id: FeatureId;
@@ -110,6 +120,8 @@ export interface Copy {
     every: readonly string[];
   };
   readonly ways: { title: string; online: Way; custom: Way };
+  /** What the ERP is, in the words people search for, and the way into the subject pages. */
+  readonly solutions: { title: string; text: readonly string[]; listTitle: string };
   readonly faq: { title: string; items: readonly Qa[]; moreTitle: string; moreText: string };
   readonly contact: {
     title: string;
@@ -173,6 +185,12 @@ export const COPY: Record<Lang, Copy> = {
       reports:
         'Écran Rapports : ventes, ventes brutes, remises, retours, taxes et ventes à crédit de la période, avec export CSV et PDF.',
       customers: 'Écran Clients : plafond de crédit et solde dû pour chaque client.',
+      accounting:
+        "Vue d'ensemble comptable d'une boutique d'exemple : caisse, banque, créances, dettes, TVA, produits, charges et résultat.",
+      order:
+        'Bon de commande d’exemple en attente d’approbation : quatre articles avec quantités et prix, total 266 000 XAF.',
+      invoices:
+        'Liste des factures clients d’exemple : un brouillon et une facture payée en partie, avec échéance et reste dû.',
     },
     features: {
       title: 'Tout ce dont votre commerce a besoin',
@@ -316,6 +334,15 @@ export const COPY: Record<Lang, Copy> = {
         link: 'Demander un devis',
       },
     },
+    solutions: {
+      title: 'Un logiciel de gestion pour les PME',
+      text: [
+        "EINORT ERP est un logiciel de gestion d'entreprise : un seul outil pour la caisse, le stock, les achats, les clients et la comptabilité. On parle de progiciel de gestion intégré, ou ERP, quand ces métiers partagent les mêmes données. Ce type de logiciel ERP était réservé aux grandes sociétés. Le nôtre est un logiciel de gestion pour PME, qui s'ouvre dans un navigateur et se paie en FCFA.",
+        "Voyez-le comme un assistant de gestion. Il note chaque vente, prévient avant la rupture, rappelle qui vous doit de l'argent et prépare les chiffres pour le comptable. L'application de gestion fait les comptes, vous prenez les décisions.",
+        "EINORT Solutions conçoit et développe ce logiciel de gestion au Cameroun, à Douala. Un bon ERP au Cameroun doit marcher quand le réseau ne marche pas, suivre le SYSCOHADA et rester au prix d'un commerce. La gestion d'entreprise commence souvent par un seul sujet : choisissez le vôtre.",
+      ],
+      listTitle: 'Choisissez un sujet',
+    },
     faq: {
       title: 'Questions fréquentes',
       moreTitle: 'Une autre question ?',
@@ -406,6 +433,12 @@ export const COPY: Record<Lang, Copy> = {
       reports:
         "Reports screen: the period's sales, gross sales, discounts, returns, taxes and credit sales, with CSV and PDF export.",
       customers: 'Customers screen: credit limit and balance owed for each customer.',
+      accounting:
+        'Accounting overview of a sample shop: cash, bank, amounts owed by customers and to suppliers, VAT, income, expenses and result.',
+      order:
+        'Sample purchase order waiting for approval: four items with quantities and prices, total 266,000 XAF.',
+      invoices:
+        'List of sample customer invoices: a draft and a partly paid invoice, with due date and amount still due.',
     },
     features: {
       title: 'Everything your business needs',
@@ -547,6 +580,15 @@ export const COPY: Record<Lang, Copy> = {
         text: 'Your own installation and your own database, for one business. EINORT has no access without your permission.',
         link: 'Ask for a quote',
       },
+    },
+    solutions: {
+      title: 'An ERP system for small business',
+      text: [
+        'EINORT ERP is business management software: one ERP system for the till, the stock, the purchases, the customers and the accounts. ERP stands for enterprise resource planning, and an enterprise resource planner used to be something only large companies could pay for. Ours is a cloud ERP for small business, opened in a browser and priced in FCFA.',
+        'Think of it as a digital business assistant. It notes each sale, warns you before the shelf is empty, reminds you who owes you money and prepares the figures for your accountant. The business management system does the counting, and you make the decisions.',
+        'EINORT Solutions designs and develops its business software in Cameroon, from Douala. If you are comparing ERP solutions, look beyond the list of functions: a good ERP in Cameroon has to work when the network does not, follow SYSCOHADA and cost what a shop can pay. That is what we ask of our small business software. Here is our ERP software in Cameroon, subject by subject.',
+      ],
+      listTitle: 'Choose a subject',
     },
     faq: {
       title: 'Questions',

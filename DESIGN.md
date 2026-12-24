@@ -16,17 +16,17 @@ the page consistent.
 
 ## Colour tokens
 
-| Token | Value | Use |
-|---|---|---|
-| `--ink` | `#050d1a` | Hero and footer ground, theme colour |
-| `--navy` / `--navy-2` | `#0a1a33` / `#0f2747` | Dark panels, frames |
-| `--blue` / `--blue-hover` | `#1d4ed8` / `#1e40af` | Primary buttons, links, featured plan |
-| `--signal` / `--signal-soft` | `#4f8cff` / `#9dbdff` | Accents on dark grounds (sync line, icons) |
-| `--paper` / `--white` | `#f5f7fb` / `#fff` | Light section grounds, cards |
-| `--text` / `--muted` | `#0b1626` / `#5b6b80` | Body text on light |
-| `--on-dark` / `--on-dark-muted` | `#e6ecf5` / `#a9b6cb` | Text on dark |
-| `--line` / `--line-strong` / `--line-dark` | | Borders |
-| `--ok` / `--warn` | `#4ade80` / `#fbbf24` | Online / offline state in the sync diagram only |
+| Token                                      | Value                 | Use                                             |
+| ------------------------------------------ | --------------------- | ----------------------------------------------- |
+| `--ink`                                    | `#050d1a`             | Hero and footer ground, theme colour            |
+| `--navy` / `--navy-2`                      | `#0a1a33` / `#0f2747` | Dark panels, frames                             |
+| `--blue` / `--blue-hover`                  | `#1d4ed8` / `#1e40af` | Primary buttons, links, featured plan           |
+| `--signal` / `--signal-soft`               | `#4f8cff` / `#9dbdff` | Accents on dark grounds (sync line, icons)      |
+| `--paper` / `--white`                      | `#f5f7fb` / `#fff`    | Light section grounds, cards                    |
+| `--text` / `--muted`                       | `#0b1626` / `#5b6b80` | Body text on light                              |
+| `--on-dark` / `--on-dark-muted`            | `#e6ecf5` / `#a9b6cb` | Text on dark                                    |
+| `--line` / `--line-strong` / `--line-dark` |                       | Borders                                         |
+| `--ok` / `--warn`                          | `#4ade80` / `#fbbf24` | Online / offline state in the sync diagram only |
 
 All text pairs pass WCAG AA (axe: 0 violations at 360 and 1280 px).
 
@@ -58,18 +58,29 @@ All text pairs pass WCAG AA (axe: 0 violations at 360 and 1280 px).
 
 ## Breakpoints
 
-| Width | Change |
-|---|---|
-| ≥ 1280 | Full hero with floating panels; bento 12 columns |
-| < 1280 | Hero stage narrows |
+| Width  | Change                                                         |
+| ------ | -------------------------------------------------------------- |
+| ≥ 1280 | Full hero with floating panels; bento 12 columns               |
+| < 1280 | Hero stage narrows                                             |
 | < 1100 | Header links move into the menu button (only when scripts run) |
-| < 1000 | Bento 6 columns; pricing stacks |
-| < 900 | Floating hero panels hidden |
-| < 720 | Phone screenshot replaces the desktop frame; one column |
-| < 560 | Sync diagram turns vertical; bento 1 column |
-| < 420 | Tighter header |
+| < 1000 | Bento 6 columns; pricing stacks                                |
+| < 900  | Floating hero panels hidden                                    |
+| < 720  | Phone screenshot replaces the desktop frame; one column        |
+| < 560  | Sync diagram turns vertical; bento 1 column                    |
+| < 420  | Tighter header                                                 |
 
 Checked at 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px with no horizontal overflow.
+
+## Subject pages
+
+- One page per search subject (`src/topics.ts`, text in `src/topics-en.ts` and `src/topics-fr.ts`).
+  Dark heading band with one real screenshot, then rows: heading on the left, text on the right,
+  a hairline between rows. No cards.
+- `seo/keywords.csv` says which words belong to which page; `src/topics.test.ts` fails if a word
+  is not in its page's text.
+- Every claim is something the product does today. Guides exist where someone searches for them;
+  two are in French only, and their language switch leads to the English home page.
+- Below 560px a table becomes one block per row.
 
 ## Motion
 
