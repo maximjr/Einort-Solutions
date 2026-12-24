@@ -1,7 +1,7 @@
 # EINORT ERP landing page
 
 The public page for EINORT ERP: pre-rendered HTML in French (`/fr/`) and English (`/en/`);
-`/` redirects to French. Live at https://einort-solutions.vercel.app.
+`/` redirects to French. Live at https://einortsolutions.com.
 
 - Text: `src/content.ts` (French and English must have the same sections; a test checks it).
 - Prices: `src/plans.ts` (whole FCFA; a year costs ten months).

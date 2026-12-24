@@ -15,7 +15,7 @@ export interface Links {
 }
 
 export const DEFAULT_LINKS: Links = {
-  site: 'https://einort-solutions.vercel.app',
+  site: 'https://einortsolutions.com',
   signUp: 'https://erp.einortsolutions.com/register',
   signIn: 'https://erp.einortsolutions.com',
   phone: '+237 686 661 578',
