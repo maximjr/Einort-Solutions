@@ -93,7 +93,9 @@ function jsonLd(lang: Lang, links: Links): string {
         logo: `${links.site}/logo.png`,
         email: links.email,
         telephone: `+${digits(links.phone)}`,
+        address: { '@type': 'PostalAddress', addressLocality: 'Douala', addressCountry: 'CM' },
         areaServed: 'CM',
+        sameAs: links.social,
       },
       {
         '@type': 'SoftwareApplication',
@@ -579,6 +581,11 @@ ${alternates}
 <meta property="og:description" content="${tx(page.description)}">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:locale" content="${lang === 'fr' ? 'fr_CM' : 'en_CM'}">
+<meta property="og:image" content="${esc(`${links.site}/assets/og-${lang}.png`)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${tx(t.ogAlt)}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#050d1a">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">

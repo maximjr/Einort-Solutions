@@ -375,3 +375,55 @@ describe("logo and icons", () => {
     }
   });
 });
+
+describe("search engines", () => {
+  it("find the words people search for, in titles short enough to show whole", () => {
+    for (const lang of LANGS) {
+      expect(COPY[lang].htmlTitle.length).toBeLessThanOrEqual(60);
+      expect(COPY[lang].description.length).toBeLessThanOrEqual(160);
+    }
+    expect(pages.fr).toMatch(
+      /<p[^>]*>[^<]*logiciel de caisse, de gestion de stock/,
+    );
+    expect(pages.en).toMatch(
+      /<p[^>]*>[^<]*point-of-sale, inventory and accounting software/,
+    );
+    for (const lang of LANGS) expect(pages[lang]).toContain("Douala");
+  });
+
+  it("get a share picture on the legal pages too", () => {
+    for (const lang of LANGS)
+      for (const id of LEGAL_IDS)
+        expect(renderLegalPage(lang, id, links)).toContain(
+          `${links.site}/assets/og-${lang}.png`,
+        );
+  });
+
+  it("are sent from the old website to a page that exists", () => {
+    const config = JSON.parse(
+      readFileSync(new URL("../vercel.json", import.meta.url), "utf8"),
+    );
+    const old = config.redirects.filter(
+      (r: { permanent: boolean }) => r.permanent,
+    );
+    expect(old).toHaveLength(4);
+    const to = (path: string) =>
+      old.find((r: { source: string }) =>
+        new RegExp(`^${r.source.replace(":lang(", "(")}$`).test(path),
+      )?.destination;
+    expect(to("/fr/services/seo-google-workspace")).toBe("/:lang/");
+    expect(to("/en/insights/any-article/")).toBe("/:lang/");
+    expect(to("/en/industries/finance")).toBe("/:lang/");
+    expect(to("/about/")).toBe("/en/");
+    expect(to("/contact")).toBe("/en/#contact");
+    expect(to("/cookie-policy")).toBe("/en/privacy/");
+    for (const kept of [
+      "/",
+      "/fr/",
+      "/en/terms/",
+      "/en/security/",
+      "/sitemap.xml",
+    ])
+      expect(to(kept)).toBeUndefined();
+  });
+});

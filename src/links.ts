@@ -12,6 +12,8 @@ export interface Links {
   readonly phone: string;
   readonly whatsapp: string;
   readonly email: string;
+  /** EINORT's own social pages, named in the structured data. */
+  readonly social: readonly string[];
 }
 
 export const DEFAULT_LINKS: Links = {
@@ -19,10 +21,10 @@ export const DEFAULT_LINKS: Links = {
   signUp: 'https://erp.einortsolutions.com/',
   signIn: 'https://erp.einortsolutions.com/',
   phone: '+237 686 661 578',
-  // As supplied by EINORT on 2026-12-13. Cameroon numbers have nine digits after +237 and this
-  // has eight: EINORT is asked to confirm it before the page goes live.
-  whatsapp: '+237 86 66 15 78',
+  // EINORT first supplied it one digit short; its own posts give the same number as the phone.
+  whatsapp: '+237 686 661 578',
   email: 'einortsolutions237@gmail.com',
+  social: ['https://www.instagram.com/einortsolutions/'],
 };
 
 const URL_KEYS = ['site', 'signUp', 'signIn'] as const;

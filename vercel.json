@@ -16,6 +16,26 @@
       "source": "/",
       "destination": "/fr/",
       "permanent": false
+    },
+    {
+      "source": "/:lang(fr|en)/(services|insights|industries)(/.*)?",
+      "destination": "/:lang/",
+      "permanent": true
+    },
+    {
+      "source": "/(customer-relationship-management|elementor-1472|human-resources-management|project-managment|supply-chain-management|about|services)(/?)",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/contact(/?)",
+      "destination": "/en/#contact",
+      "permanent": true
+    },
+    {
+      "source": "/cookie-policy(/?)",
+      "destination": "/en/privacy/",
+      "permanent": true
     }
   ],
   "headers": [

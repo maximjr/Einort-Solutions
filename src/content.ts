@@ -133,9 +133,9 @@ export interface Copy {
 
 export const COPY: Record<Lang, Copy> = {
   fr: {
-    htmlTitle: 'EINORT ERP : caisse, stock et comptes pour les commerces au Cameroun',
+    htmlTitle: 'EINORT ERP : logiciel de caisse et de stock au Cameroun',
     description:
-      'Caisse, stock, achats, clients à crédit, dépenses et rapports dans une seule application, même sans internet. En français et en anglais. Prix en FCFA.',
+      'Logiciel de caisse, de gestion de stock et de comptabilité pour les commerces au Cameroun. La caisse marche sans internet. Essai gratuit, prix en FCFA.',
     ogAlt: 'EINORT ERP : le tableau de bord de l’application, avec le logo EINORT.',
     skip: 'Aller au contenu',
     menuLabel: 'Menu principal',
@@ -150,7 +150,7 @@ export const COPY: Record<Lang, Copy> = {
     hero: {
       eyebrow: 'Pour les commerces au Cameroun',
       title: 'Vendez, suivez votre stock et vos comptes, même sans internet.',
-      lead: 'EINORT ERP réunit la caisse, le stock, les achats, les clients à crédit, les dépenses et les rapports dans une seule application, en français et en anglais.',
+      lead: 'EINORT ERP est un logiciel de caisse, de gestion de stock et de comptabilité. Il réunit aussi les achats, les clients à crédit, les dépenses et les rapports, en français et en anglais.',
       trialNote:
         'Essai gratuit de 7 jours sur la formule de votre choix. Pendant l’essai, vous pouvez changer de formule.',
       facts: (from) => [
@@ -349,7 +349,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     contact: {
       title: 'Parlons de votre commerce',
-      lead: 'Pour ouvrir un compte, poser une question ou demander une installation sur mesure.',
+      lead: 'Pour ouvrir un compte, poser une question ou demander une installation sur mesure. EINORT SOLUTIONS est basée à Douala, au Cameroun.',
       phone: 'Téléphone',
       whatsapp: 'WhatsApp',
       email: 'E-mail',
@@ -367,9 +367,9 @@ export const COPY: Record<Lang, Copy> = {
     },
   },
   en: {
-    htmlTitle: 'EINORT ERP: till, stock and accounts for businesses in Cameroon',
+    htmlTitle: 'EINORT ERP: POS, stock and accounting software in Cameroon',
     description:
-      'Till, stock, purchases, customer credit, expenses and reports in one app, even without internet. In English and French. Prices in FCFA.',
+      'Point-of-sale, inventory and accounting software for shops and businesses in Cameroon. The till works without internet. Free trial, prices in FCFA.',
     ogAlt: 'EINORT ERP: the app’s dashboard, with the EINORT logo.',
     skip: 'Skip to content',
     menuLabel: 'Main menu',
@@ -384,7 +384,7 @@ export const COPY: Record<Lang, Copy> = {
     hero: {
       eyebrow: 'For shops and businesses in Cameroon',
       title: 'Sell, track your inventory and manage your accounts, even without internet.',
-      lead: 'EINORT ERP brings the till, stock, purchases, customer credit, expenses and reports together in one app, in English and French.',
+      lead: 'EINORT ERP is point-of-sale, inventory and accounting software. It also brings purchases, customer credit, expenses and reports together, in English and French.',
       trialNote: '7-day free trial on the plan you choose. During the trial you can change plan.',
       facts: (from) => [
         'In English and French',
@@ -581,7 +581,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     contact: {
       title: "Let's talk about your business",
-      lead: 'To open an account, ask a question or request a custom installation.',
+      lead: 'To open an account, ask a question or request a custom installation. EINORT SOLUTIONS is based in Douala, Cameroon.',
       phone: 'Phone',
       whatsapp: 'WhatsApp',
       email: 'Email',
