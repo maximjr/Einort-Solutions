@@ -64,17 +64,31 @@ export function shotFile(lang: Lang, id: ShotId, width: number): string {
 
 interface ShotOptions {
   readonly sizes: string;
-  readonly eager?: boolean;
-  readonly priority?: boolean;
+  /** The page's one main picture, near the top: ask for it first. */
+  readonly first?: boolean;
+}
+
+const srcset = (lang: Lang, id: ShotId) =>
+  SHOTS[id].widths.map((w) => `${shotFile(lang, id, w)} ${w}w`).join(', ');
+
+const HERO_SIZES = '(max-width: 1279px) 92vw, 1160px';
+const PHONE_SIZES = '300px';
+
+/**
+ * The first screen has one picture on phones and another on wider screens. Each is asked for early
+ * where it shows; both images are lazy, so the hidden one is never downloaded.
+ */
+function heroPreloads(lang: Lang): string {
+  const one = (id: ShotId, media: string, sizes: string) =>
+    `<link rel="preload" as="image" type="image/webp" media="${media}" imagesrcset="${srcset(lang, id)}" imagesizes="${sizes}" fetchpriority="high">`;
+  return `${one('dashboard', '(min-width: 720px)', HERO_SIZES)}
+${one('mpos', '(max-width: 719.98px)', PHONE_SIZES)}`;
 }
 
 function shot(lang: Lang, id: ShotId, alt: string, o: ShotOptions): string {
   const s = SHOTS[id];
   const largest = s.widths[s.widths.length - 1] ?? s.w;
-  const srcset = s.widths.map((w) => `${shotFile(lang, id, w)} ${w}w`).join(', ');
-  const loading = o.eager ? 'eager' : 'lazy';
-  const priority = o.priority ? ' fetchpriority="high"' : '';
-  return `<img src="${shotFile(lang, id, largest)}" srcset="${srcset}" sizes="${o.sizes}" width="${s.w}" height="${s.h}" alt="${esc(lang === 'fr' ? frenchSpaces(alt) : alt)}" loading="${loading}" decoding="async"${priority}>`;
+  return `<img src="${shotFile(lang, id, largest)}" srcset="${srcset(lang, id)}" sizes="${o.sizes}" width="${s.w}" height="${s.h}" alt="${esc(lang === 'fr' ? frenchSpaces(alt) : alt)}" ${o.first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
 const FEATURE_ICON: Record<FeatureId, Icon> = {
@@ -459,11 +473,10 @@ ${alternates}
 <meta name="theme-color" content="#050d1a">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans-2.woff2" as="font" type="font/woff2" crossorigin>
+${heroPreloads(lang)}
 <link rel="stylesheet" href="/assets/site.css">
-<script src="/assets/js/gsap.min.js" defer></script>
-<script src="/assets/js/ScrollTrigger.min.js" defer></script>
 <script src="/assets/js/site.js" defer></script>
 <script type="application/ld+json">${jsonLd(lang, links)}</script>
 </head>
@@ -475,26 +488,26 @@ ${renderHeader(lang, links, pagePath)}
 <section class="hero" aria-labelledby="hero-title">
 <div class="hero-sky" aria-hidden="true"></div>
 <div class="wrap hero-copy">
-<p class="eyebrow" data-enter>${icon('store', 16)}<span>${tx(t.hero.eyebrow)}</span></p>
-<h1 id="hero-title" data-enter>${tx(t.hero.title)}</h1>
-<p class="lead" data-enter>${tx(t.hero.lead)}</p>
-<div class="cta-row" data-enter>
+<p class="eyebrow">${icon('store', 16)}<span>${tx(t.hero.eyebrow)}</span></p>
+<h1 id="hero-title">${tx(t.hero.title)}</h1>
+<p class="lead">${tx(t.hero.lead)}</p>
+<div class="cta-row">
 <a class="btn btn-primary btn-lg" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>
 <a class="btn btn-ghost-dark btn-lg" href="#contact">${tx(t.contactUs)}</a>
 </div>
-<ul class="facts" aria-label="${tx(t.hero.factsLabel)}" data-enter>${facts}</ul>
-<p class="note" data-enter>${tx(t.hero.trialNote)}</p>
+<ul class="facts" aria-label="${tx(t.hero.factsLabel)}">${facts}</ul>
+<p class="note">${tx(t.hero.trialNote)}</p>
 </div>
 <div class="wrap stage-wrap">
-<div class="stage" data-stage>
+<div class="stage">
 <div class="stage-glow" aria-hidden="true"></div>
-<div class="frame" data-frame>
+<div class="frame">
 <div class="frame-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="frame-url">${icon('lock', 12)}${esc(new URL(links.signIn).host)}</span></div>
-${shot(lang, 'dashboard', t.shots.dashboard, { sizes: '(max-width: 719px) 1px, (max-width: 1279px) 92vw, 1160px', eager: true, priority: true })}
+${shot(lang, 'dashboard', t.shots.dashboard, { sizes: HERO_SIZES })}
 </div>
-<div class="float float-cart" data-float>${shot(lang, 'cart', t.shots.cart, { sizes: '280px' })}</div>
-<div class="float float-alerts" data-float>${shot(lang, 'alerts', t.shots.alerts, { sizes: '300px' })}</div>
-<div class="phone" data-phone>${shot(lang, 'mpos', t.shots.mpos, { sizes: '(max-width: 719px) 300px, 1px', eager: true })}</div>
+<div class="float float-cart">${shot(lang, 'cart', t.shots.cart, { sizes: '280px' })}</div>
+<div class="float float-alerts">${shot(lang, 'alerts', t.shots.alerts, { sizes: '300px' })}</div>
+<div class="phone">${shot(lang, 'mpos', t.shots.mpos, { sizes: PHONE_SIZES })}</div>
 </div>
 </div>
 </section>
@@ -685,8 +698,8 @@ ${alternates}
 <meta name="theme-color" content="#050d1a">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans-2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/js/site.js" defer></script>
 <script type="application/ld+json">${legalJsonLd(lang, id, links)}</script>
@@ -823,7 +836,7 @@ export function renderTopicPage(lang: Lang, id: TopicId, links: Links): string {
       : `<a class="btn btn-primary ${cls}" href="${esc(signUpUrl)}">${tx(t.startTrial)}</a>`;
   const picture = meta.shot
     ? `<div class="topic-shot"><div class="frame"><div class="frame-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="frame-url">${icon('lock', 12)}${esc(new URL(links.signIn).host)}</span></div>
-${shot(lang, meta.shot, t.shots[meta.shot], { sizes: '(max-width: 999px) 92vw, 640px', eager: true, priority: true })}</div></div>`
+${shot(lang, meta.shot, t.shots[meta.shot], { sizes: '(max-width: 999px) 92vw, 640px', first: true })}</div></div>`
     : '';
   const price = (code: string) =>
     formatXaf(PLANS.find((p) => p.code === code)?.monthlyXaf ?? 0, lang);
@@ -870,8 +883,8 @@ ${alternates}
 <meta name="theme-color" content="#050d1a">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans-2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/js/site.js" defer></script>
 <script type="application/ld+json">${topicJsonLd(lang, id, links)}</script>

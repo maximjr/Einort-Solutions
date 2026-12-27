@@ -6,16 +6,16 @@
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
-  font-weight: 200 800;
+  font-weight: 600 800;
   font-display: swap;
-  src: url('/assets/fonts/plus-jakarta-sans.woff2') format('woff2');
+  src: url('/assets/fonts/plus-jakarta-sans-2.woff2') format('woff2');
 }
 @font-face {
   font-family: 'DM Sans';
   font-style: normal;
-  font-weight: 100 1000;
+  font-weight: 400 800;
   font-display: swap;
-  src: url('/assets/fonts/dm-sans.woff2') format('woff2');
+  src: url('/assets/fonts/dm-sans-2.woff2') format('woff2');
 }
 
 /* ---------- Tokens ---------- */
@@ -282,6 +282,15 @@ button {
   backdrop-filter: saturate(160%) blur(14px);
   -webkit-backdrop-filter: saturate(160%) blur(14px);
   transition: background-color var(--t-base) ease;
+}
+/* Blurring what scrolls under the header is heavy work for a phone: a plain colour there. */
+@media (max-width: 899px) {
+  .top::before,
+  .top.is-scrolled::before {
+    background: var(--ink);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 .top.is-scrolled {
   border-bottom-color: rgba(157, 189, 255, 0.12);
@@ -668,7 +677,6 @@ button {
 }
 .frame img {
   width: 100%;
-  background: var(--white);
 }
 .float {
   position: absolute;
@@ -1790,18 +1798,81 @@ details[open]::details-content {
   }
 }
 
-/* ---------- Motion fallbacks ---------- */
-/* The hero waits for site.js to run its entrance. If the script never arrives, it shows anyway. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not(.motion-ready) [data-enter],
-  html:not(.motion-ready) [data-stage] {
-    opacity: 0;
-    animation: enter-fallback 0.5s ease 1.6s forwards;
+/* ---------- Motion ---------- */
+/* Movement only, never opacity: every word and picture is visible as soon as it is loaded. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    animation: stage-in 0.7s var(--ease-out) backwards;
+  }
+  @media (min-width: 900px) {
+    .float {
+      animation: drift 3.2s ease-in-out infinite alternate;
+    }
+    .float-alerts {
+      animation-duration: 3.8s;
+      animation-direction: alternate-reverse;
+    }
+  }
+  /* Tied to the scroll by the browser itself, where it can; elsewhere everything rests in place. */
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    @media (min-width: 900px) {
+      .stage .frame {
+        animation: straighten linear both;
+        animation-timeline: view();
+        animation-range: entry 60% cover 55%;
+      }
+    }
   }
 }
-@keyframes enter-fallback {
+@keyframes stage-in {
+  from {
+    transform: translateY(28px);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(-8px);
+  }
   to {
-    opacity: 1;
+    transform: translateY(8px);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(26px);
+  }
+}
+@keyframes straighten {
+  from {
+    transform: rotateX(9deg) scale(0.97);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* A screenshot shows a light shimmer until its file arrives. */
+.frame img,
+.float img,
+.phone img,
+.tile-shot img,
+.shot img {
+  background: linear-gradient(100deg, #e4ebf6 42%, #f6f9fe 50%, #e4ebf6 58%) 100% 0 / 300% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame img,
+  .phone img {
+    animation: shimmer 1.4s linear 6;
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: 0 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

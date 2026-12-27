@@ -84,13 +84,14 @@ Checked at 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px with no horizontal o
 
 ## Motion
 
-- GSAP 3 + ScrollTrigger (self-hosted, pinned version), loaded `defer`.
+- No animation library. Movement is CSS; the offline sequence uses the browser's own
+  `Element.animate`. Nothing on the page waits for a script, and nothing starts hidden.
 - Easing `--ease-out` `cubic-bezier(.22,1,.36,1)`; UI transitions `--t-fast`
-  160ms and `--t-base` 240ms; GSAP uses `power3.out` / `expo.out`.
+  160ms and `--t-base` 240ms.
 - Allowed moments only:
-  1. Hero entrance once on load (skipped if the page took over 1.4s to run scripts).
-  2. Hero frame straightens from 9° as it scrolls (scrub 0.6, transform only).
-  3. Light reveal of feature tiles, once.
+  1. The hero picture settles upwards once on load; the words do not move.
+  2. Hero frame straightens from 9° as it scrolls (`animation-timeline: view()`).
+  3. Feature tiles rise slightly as they enter (same technique, never faded).
   4. The offline-sync sequence: plays once when in view, with a replay button.
 - Transforms and opacity only; no layout properties animated; no scroll hijacking,
   no smooth-scroll library, no pinning.
@@ -101,15 +102,22 @@ Checked at 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px with no horizontal o
 
 ## Components
 
-- Header: fixed, translucent; gains `is-scrolled` after the hero. The current
+- Header: fixed, translucent (plain colour under 900px); gains `is-scrolled` after the hero. The current
   section's link is marked `is-current`.
 - Role tabs: WAI-ARIA tabs (arrows, Home, End). The menu per role is computed from
   the app's own navigation and permission catalogue (`src/erp-menu.ts`, tested).
 - Billing switch: monthly / yearly, swaps text from `data-m` / `data-y`.
 - FAQ: native `<details>`; the height transition uses `::details-content`.
-- Images: every `<img>` has width, height, alt, `srcset`; only the hero image is eager.
+- Images: every `<img>` has width, height, alt, `srcset`; all are lazy; the hero picture of the
+  current screen size is preloaded, so the hidden one is never downloaded.
 
 ## Security
 
 CSP allows only same-origin scripts, styles, images, fonts and requests, with no
 inline script or style. Do not add inline `style=` attributes or handlers.
+
+## Speed
+
+- Fonts are subsets (French and English letters, only the weights used). To add a letter or a
+  weight, make a new file under a new name: the old address is cached for a year.
+- The build minifies the stylesheet and the script.

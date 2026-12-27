@@ -5,6 +5,7 @@ import { DEFAULT_LINKS, digits, linksFromEnv } from './links.ts';
 import { MONTHS_PAID_PER_YEAR, PLANS, formatXaf, yearlyXaf } from './plans.ts';
 import { ERP_MENU, ROLE_CODES, ROLE_MENUS } from './erp-menu.ts';
 import { LEGAL, LEGAL_IDS } from './legal.ts';
+import { topicsIn } from './topics.ts';
 import {
   SHOTS,
   esc,
@@ -13,6 +14,7 @@ import {
   renderPage,
   renderSitemap,
   shotFile,
+  renderTopicPage,
 } from './render.ts';
 
 const links = DEFAULT_LINKS;
@@ -223,8 +225,6 @@ describe('legal pages', () => {
         expect(html).toContain(`hreflang="${lang === 'fr' ? 'en' : 'fr'}" lang`);
         // The section links in the header lead back to the home page.
         expect(html).toContain(`href="/${lang}/#features"`);
-        // No GSAP on the legal pages.
-        expect(html).not.toContain('gsap');
       }
     }
   });
@@ -242,12 +242,8 @@ describe('scripts', () => {
       const srcs = [...pages[lang].matchAll(/<script src="([^"]+)" defer><\/script>/g)].map(
         (m) => m[1],
       );
-      expect(srcs).toEqual([
-        '/assets/js/gsap.min.js',
-        '/assets/js/ScrollTrigger.min.js',
-        '/assets/js/site.js',
-      ]);
-      expect(pages[lang].match(/<script/g)).toHaveLength(4);
+      expect(srcs).toEqual(['/assets/js/site.js']);
+      expect(pages[lang].match(/<script/g)).toHaveLength(2);
       expect(pages[lang]).not.toMatch(/ on[a-z]+="/);
     }
   });
@@ -325,6 +321,44 @@ describe('logo and icons', () => {
       expect(pages[lang]).toContain('<img src="/assets/logo.webp" alt=""');
       expect(pages[lang]).toContain('<link rel="icon" href="/favicon.png" type="image/png">');
       expect(pages[lang]).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png">');
+    }
+  });
+});
+
+describe('speed', () => {
+  const css = readFileSync(new URL('../static/assets/site.css', import.meta.url), 'utf8');
+
+  it('never hides the first screen or a section while a script loads', () => {
+    expect(css).not.toContain('motion-ready');
+    const motion = css.slice(css.indexOf('/* ---------- Motion ---------- */'));
+    expect(motion).not.toMatch(/opacity: 0/);
+  });
+
+  it('downloads only the hero picture that shows', () => {
+    for (const lang of LANGS) {
+      expect(pages[lang]).not.toContain('loading="eager"');
+      const preloads = [...pages[lang].matchAll(/<link rel="preload" as="image"[^>]*>/g)];
+      expect(preloads).toHaveLength(2);
+      for (const [tag] of preloads) {
+        expect(tag).toContain(' media="');
+        // Same addresses and sizes as the image, or the browser would fetch it twice.
+        const set = /imagesrcset="([^"]+)"/.exec(tag)?.[1];
+        const sizes = /imagesizes="([^"]+)"/.exec(tag)?.[1];
+        expect(pages[lang]).toContain(` srcset="${set}" sizes="${sizes}"`);
+      }
+    }
+  });
+
+  it('writes only letters its trimmed fonts hold', () => {
+    const held =
+      /^[\x20-\x7e\u00a0-\u00ff\u0152\u0153\u0178\u2009\u2010-\u2014\u2018-\u201a\u201c-\u201e\u2022\u2026\u202f\u2039\u203a\u20ac\u2192\u2212\s]*$/;
+    for (const lang of LANGS) {
+      for (const html of [
+        pages[lang],
+        ...LEGAL_IDS.map((id) => renderLegalPage(lang, id, links)),
+        ...topicsIn(lang).map((id) => renderTopicPage(lang, id, links)),
+      ])
+        expect(html).toMatch(held);
     }
   });
 });

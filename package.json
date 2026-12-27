@@ -4,17 +4,17 @@
   "private": true,
   "type": "module",
   "description": "EINORT ERP public landing page: pre-rendered HTML in French and English.",
-  "engines": { "node": ">=22.6" },
+  "engines": {
+    "node": ">=22.6"
+  },
   "scripts": {
     "build": "node scripts/build.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "devDependencies": {
-    "@fontsource-variable/dm-sans": "5.3.0",
-    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
     "@types/node": "22.20.7",
-    "gsap": "3.15.1",
+    "esbuild": "0.28.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

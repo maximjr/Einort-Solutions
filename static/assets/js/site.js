@@ -1,18 +1,16 @@
 /*
- * EINORT ERP landing page behaviour. Plain script, loaded deferred after GSAP 3.15.1 and
- * ScrollTrigger (Standard licence, served from this site). Everything here is an enhancement:
- * without it the page shows every section in its final state.
+ * EINORT ERP landing page behaviour. One plain script, loaded deferred. Everything here is an
+ * enhancement: without it the page shows every section in its final state.
  *
  * - menu: mobile menu button, header state on scroll, current section in the nav
  * - tabs: the five roles (WAI-ARIA tabs, arrow keys)
  * - billing: monthly / yearly price switch
- * - motion (only without prefers-reduced-motion): hero entrance, the product frame
- *   straightening as it scrolls in (desktop), tile reveals, the offline sync sequence
+ * - offline: the sync sequence, once when it comes into view and on "replay"
+ *   (only without prefers-reduced-motion). All other motion is in site.css.
  */
 (function () {
   'use strict';
   var doc = document;
-  var root = doc.documentElement;
   var $ = function (sel, el) {
     return (el || doc).querySelector(sel);
   };
@@ -132,201 +130,88 @@
         $$('[data-plans] [data-m]').forEach(function (el) {
           el.textContent = el.getAttribute('data-' + period);
         });
-        if (window.gsap && !reduced()) {
-          window.gsap.fromTo(
-            '[data-plans] .amount',
-            { y: 8, opacity: 0.2 },
-            { y: 0, opacity: 1, duration: 0.35, ease: 'power3.out', stagger: 0.04 },
-          );
+        if (!reduced()) {
+          $$('[data-plans] .amount').forEach(function (el) {
+            play(el, [{ opacity: 0.2, transform: 'translateY(8px)' }, {}], 350);
+          });
         }
       });
     });
   }
 
-  /* ---------- Motion ---------- */
+  /* ---------- Offline sequence ---------- */
   function reduced() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !doc.body.animate;
   }
-  var gsap = window.gsap;
-  var ScrollTrigger = window.ScrollTrigger;
-  if (!gsap || !ScrollTrigger) {
-    root.classList.add('motion-ready');
-    return;
+  function play(el, frames, duration, delay) {
+    return el.animate(frames, {
+      duration: duration,
+      delay: delay || 0,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'backwards',
+    });
   }
-  gsap.registerPlugin(ScrollTrigger);
 
-  // If the scripts arrived late, the CSS fallback has already shown the hero: skip the entrance.
-  var late = performance.now() > 1400;
-  var mm = gsap.matchMedia();
-
-  mm.add(
-    {
-      motion: '(prefers-reduced-motion: no-preference)',
-      desktop: '(min-width: 900px)',
-    },
-    function (ctx) {
-      var c = ctx.conditions;
-      if (!c.motion) {
-        root.classList.add('motion-ready');
-        return;
-      }
-
-      // Hero entrance: copy, then the product, then the floating panels.
-      var enter = $$('[data-enter]');
-      var stage = $('[data-stage]');
-      var floats = $$('[data-float]');
-      if (!late) {
-        gsap.set(enter, { opacity: 0, y: 22 });
-        gsap.set(stage, { opacity: 0, y: 60 });
-        if (c.desktop) gsap.set(floats, { opacity: 0, y: 30, scale: 0.96 });
-      }
-      root.classList.add('motion-ready');
-      var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      if (!late) {
-        tl.to(enter, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08 })
-          .to(stage, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out' }, '-=0.45')
-          .to(
-            floats,
-            { opacity: 1, y: 0, scale: 1, duration: 0.8, stagger: 0.12, clearProps: 'scale' },
-            '-=0.6',
-          );
-      }
-
-      if (c.desktop) {
-        // Floating panels drift gently once they are in.
-        floats.forEach(function (el, i) {
-          tl.add(
-            gsap.to(el, {
-              y: i % 2 ? 8 : -8,
-              duration: 3.2 + i * 0.6,
-              ease: 'sine.inOut',
-              yoyo: true,
-              repeat: -1,
-            }),
-          );
-        });
-        // The tilted frame straightens as it scrolls into view.
-        gsap.fromTo(
-          '[data-frame]',
-          { rotateX: 9, scale: 0.97 },
-          {
-            rotateX: 0,
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: stage,
-              start: 'top 75%',
-              end: 'top 15%',
-              scrub: 0.6,
-            },
-          },
-        );
-      }
-
-      // Feature tiles, price cards and the two ways: one gentle reveal per batch.
-      gsap.set('[data-reveal]', { opacity: 0, y: 26 });
-      ScrollTrigger.batch('[data-reveal]', {
-        start: 'top 88%',
-        once: true,
-        onEnter: function (batch) {
-          gsap.to(batch, {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            ease: 'power3.out',
-            stagger: 0.08,
-            overwrite: true,
-          });
-        },
+  // The network drops, three sales wait on the device, then each is sent once.
+  var sync = $('[data-sync]');
+  if (sync) {
+    var status = $('[data-status]', sync);
+    var label = $('span', status);
+    var tokens = $$('[data-token]', sync);
+    var done = $$('[data-done]', sync);
+    var ok = $('[data-ok]', sync);
+    var pulse = $('[data-pulse]', sync);
+    var line = $('.sync-line', sync);
+    var replay = $('[data-replay]', sync);
+    var running = [];
+    var timer = 0;
+    var setStatus = function (online) {
+      status.classList.toggle('is-offline', !online);
+      label.textContent = status.getAttribute(online ? 'data-online' : 'data-offline');
+    };
+    var run = function () {
+      clearTimeout(timer);
+      running.forEach(function (a) {
+        a.cancel();
       });
-
-      // Offline: the network drops, three sales wait on the device, then each is sent once.
-      var sync = $('[data-sync]');
-      if (sync) {
-        var status = $('[data-status]', sync);
-        var label = status ? $('span', status) : null;
-        var tokens = $$('[data-token]', sync);
-        var done = $$('[data-done]', sync);
-        var ok = $('[data-ok]', sync);
-        var pulse = $('[data-pulse]', sync);
-        var line = $('.sync-line', sync);
-        var replay = $('[data-replay]', sync);
-        var vertical = function () {
-          return line.offsetHeight > line.offsetWidth;
-        };
-        var setStatus = function (online) {
-          status.classList.toggle('is-offline', !online);
-          label.textContent = status.getAttribute(online ? 'data-online' : 'data-offline');
-        };
-        var seq = gsap.timeline({ paused: true });
-        seq
-          .call(function () {
-            setStatus(false);
-          })
-          .set(tokens, { opacity: 0, x: -10 })
-          .set(done, { opacity: 0, x: -10 })
-          .set(ok, { opacity: 0 })
-          .to(tokens, { opacity: 1, x: 0, duration: 0.45, stagger: 0.45, ease: 'power2.out' }, 0.3)
-          .call(
-            function () {
-              setStatus(true);
-            },
-            null,
-            '+=0.5',
-          );
-        tokens.forEach(function (token, i) {
-          var at = 2.4 + i * 0.7;
-          seq
-            .fromTo(
-              pulse,
-              { opacity: 1, x: 0, y: 0 },
-              {
-                opacity: 1,
-                x: function () {
-                  return vertical() ? 0 : line.offsetWidth - 12;
-                },
-                y: function () {
-                  return vertical() ? line.offsetHeight - 12 : 0;
-                },
-                duration: 0.55,
-                ease: 'power1.inOut',
-                immediateRender: false,
-              },
-              at,
-            )
-            .to(token, { opacity: 0.45, duration: 0.25 }, at)
-            .to(pulse, { opacity: 0, duration: 0.15 }, at + 0.55)
-            .to(done[i], { opacity: 1, x: 0, duration: 0.35, ease: 'power2.out' }, at + 0.5);
-        });
-        seq
-          .to(ok, { opacity: 1, duration: 0.4 })
-          .to(tokens, { opacity: 1, duration: 0.4 }, '+=0.6');
-
-        ScrollTrigger.create({
-          trigger: sync,
-          start: 'top 70%',
-          once: true,
-          onEnter: function () {
-            seq.play(0);
-          },
-        });
-        if (replay) {
-          var onReplay = function () {
-            seq.play(0);
-          };
-          replay.addEventListener('click', onReplay);
-          return function () {
-            replay.removeEventListener('click', onReplay);
-            seq.progress(1).kill();
-            setStatus(true);
-          };
-        }
-      }
-    },
-  );
-
-  // Late fonts and images can move trigger positions.
-  window.addEventListener('load', function () {
-    ScrollTrigger.refresh();
-  });
+      setStatus(false);
+      var hidden = { opacity: 0, transform: 'translateX(-10px)' };
+      var down = line.offsetHeight > line.offsetWidth;
+      var end = down
+        ? 'translateY(' + (line.offsetHeight - 12) + 'px)'
+        : 'translateX(' + (line.offsetWidth - 12) + 'px)';
+      running = [play(ok, [{ opacity: 0 }, {}], 400, 4700)];
+      tokens.forEach(function (token, i) {
+        var at = 2400 + i * 700;
+        running.push(
+          play(token, [hidden, {}], 450, 300 + i * 450),
+          play(done[i], [hidden, {}], 350, at + 500),
+          pulse.animate(
+            [
+              { opacity: 1, transform: 'none' },
+              { opacity: 1, transform: end, offset: 0.8 },
+              { opacity: 0, transform: end },
+            ],
+            { duration: 690, delay: at, easing: 'ease-in-out' },
+          ),
+        );
+      });
+      timer = setTimeout(setStatus, 2150, true);
+    };
+    if (!reduced() && 'IntersectionObserver' in window) {
+      var seen = new IntersectionObserver(
+        function (entries) {
+          if (!entries[0].isIntersecting) return;
+          seen.disconnect();
+          run();
+        },
+        { rootMargin: '0px 0px -30% 0px' },
+      );
+      seen.observe(sync);
+    }
+    if (replay)
+      replay.addEventListener('click', function () {
+        if (!reduced()) run();
+      });
+  }
 })();
