@@ -43,6 +43,7 @@ export type MenuPath =
   | '/accounting/trial-balance'
   | '/accounting/statements'
   | '/accounting/chart'
+  | '/accounting/product-accounts'
   | '/accounting/journals'
   | '/accounting/periods'
   | '/accounting/assets'
@@ -231,6 +232,12 @@ export const ERP_MENU: readonly MenuSection[] = [
         en: 'Financial statements',
       },
       { path: '/accounting/chart', icon: 'tags', fr: 'Plan de comptes', en: 'Chart of accounts' },
+      {
+        path: '/accounting/product-accounts',
+        icon: 'package',
+        fr: 'Comptes des produits',
+        en: 'Product accounts',
+      },
       { path: '/accounting/journals', icon: 'clipboardCheck', fr: 'Journaux', en: 'Journals' },
       {
         path: '/accounting/periods',
@@ -347,6 +354,7 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
     '/accounting/trial-balance',
     '/accounting/statements',
     '/accounting/chart',
+    '/accounting/product-accounts',
     '/accounting/journals',
     '/accounting/periods',
     '/accounting/assets',
@@ -403,6 +411,7 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
     '/accounting/trial-balance',
     '/accounting/statements',
     '/accounting/chart',
+    '/accounting/product-accounts',
     '/accounting/journals',
     '/accounting/periods',
     '/accounting/assets',
