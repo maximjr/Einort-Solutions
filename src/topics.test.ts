@@ -88,7 +88,7 @@ describe('subject pages', () => {
       expect(p.html.match(/<h1[ >]/g), p.path).toHaveLength(1);
       expect(p.html).toContain(`<link rel="canonical" href="${links.site}${p.path}">`);
       expect(p.html).toContain('name="twitter:card"');
-      expect(p.html).toContain(`${links.site}/assets/og-${p.lang}.png`);
+      expect(p.html).toContain(`${links.site}/assets/og-${p.lang}.jpg`);
       expect(p.html).not.toMatch(/undefined|NaN|\[object|\[\[/);
       expect(p.html).not.toMatch(/ on[a-z]+="| style="|gsap/);
     }

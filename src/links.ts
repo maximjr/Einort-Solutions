@@ -24,7 +24,11 @@ export const DEFAULT_LINKS: Links = {
   // EINORT first supplied it one digit short; its own posts give the same number as the phone.
   whatsapp: '+237 686 661 578',
   email: 'einortsolutions237@gmail.com',
-  social: ['https://www.instagram.com/einortsolutions/'],
+  social: [
+    'https://www.instagram.com/einortsolutions/',
+    'https://www.facebook.com/p/Einort-Solution-61566440977635/',
+    'https://www.linkedin.com/in/einort-solutions-5607a7336',
+  ],
 };
 
 const URL_KEYS = ['site', 'signUp', 'signIn'] as const;

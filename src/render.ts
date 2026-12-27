@@ -94,17 +94,75 @@ const FEATURE_SHOT: Partial<Record<FeatureId, { id: ShotId; sizes: string }>> = 
   customers: { id: 'customers', sizes: '(max-width: 899px) 92vw, 560px' },
 };
 
+/** When the home and subject pages last changed in substance: the sitemap tells search engines. */
+const HOME_UPDATED = '2026-12-27';
+const TOPICS_UPDATED = '2026-12-24';
+
+/** EINORT itself, the same node on every page that names it. */
+function organization(links: Links) {
+  return {
+    '@type': 'Organization',
+    '@id': `${links.site}/#org`,
+    name: 'EINORT Solutions',
+    url: `${links.site}/`,
+    logo: `${links.site}/logo.png`,
+  };
+}
+
+/** Where a page sits under the home page. */
+function breadcrumbs(lang: Lang, links: Links, name: string, url: string) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'EINORT ERP',
+        item: links.site + pagePath(lang),
+      },
+      { '@type': 'ListItem', position: 2, name, item: url },
+    ],
+  };
+}
+
+function legalJsonLd(lang: Lang, id: LegalId, links: Links): string {
+  const page = LEGAL[lang].pages[id];
+  const url = links.site + legalPath(lang, id);
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        name: page.title,
+        url,
+        description: page.description,
+        inLanguage: lang,
+        dateModified: LEGAL_UPDATED_ISO,
+        publisher: organization(links),
+      },
+      breadcrumbs(lang, links, page.title, url),
+    ],
+  };
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
 function jsonLd(lang: Lang, links: Links): string {
   const t = COPY[lang];
   const data = {
     '@context': 'https://schema.org',
     '@graph': [
+      // The name Google shows above the page's title in its results.
       {
-        '@type': 'Organization',
-        '@id': `${links.site}/#org`,
-        name: 'EINORT SOLUTIONS',
-        url: links.site,
-        logo: `${links.site}/logo.png`,
+        '@type': 'WebSite',
+        '@id': `${links.site}/#website`,
+        name: 'EINORT Solutions',
+        alternateName: ['EINORT ERP', 'EINORT', new URL(links.site).hostname],
+        url: `${links.site}/`,
+        inLanguage: ['fr', 'en'],
+        publisher: { '@id': `${links.site}/#org` },
+      },
+      {
+        ...organization(links),
         email: links.email,
         telephone: `+${digits(links.phone)}`,
         address: { '@type': 'PostalAddress', addressLocality: 'Douala', addressCountry: 'CM' },
@@ -184,7 +242,7 @@ function renderHeader(lang: Lang, links: Links, pathFor: (l: Lang) => string): s
   const { t, tx, signUpUrl, navLinks, langSwitch } = chrome(lang, links, pathFor);
   return `<header class="top" data-header>
 <div class="wrap top-row">
-<a class="brand" href="${pagePath(lang)}"><span class="mark"><img src="/logo.png" alt="" width="28" height="28"></span><span>EINORT ERP</span></a>
+<a class="brand" href="${pagePath(lang)}"><span class="mark"><img src="/assets/logo.webp" alt="" width="28" height="28"></span><span>EINORT ERP</span></a>
 <nav aria-label="${tx(t.menuLabel)}" class="menu" id="site-menu" data-menu>
 <div class="menu-links">
 ${navLinks}
@@ -210,7 +268,7 @@ function renderFooter(lang: Lang, links: Links, pathFor: (l: Lang) => string): s
   return `<footer class="foot">
 <div class="wrap foot-grid">
 <div class="foot-brand">
-<a class="brand" href="${pagePath(lang)}"><span class="mark"><img src="/logo.png" alt="" width="28" height="28" loading="lazy"></span><span>EINORT ERP</span></a>
+<a class="brand" href="${pagePath(lang)}"><span class="mark"><img src="/assets/logo.webp" alt="" width="28" height="28" loading="lazy"></span><span>EINORT ERP</span></a>
 <p>${tx(t.footer.tagline)}</p>
 ${langSwitch('lang lang-foot')}
 </div>
@@ -263,7 +321,7 @@ export function renderPage(lang: Lang, links: Links): string {
   // Page text, escaped; in French the space before ? ! : ; never breaks.
   const tx = (text: string) => esc(lang === 'fr' ? frenchSpaces(text) : text);
   const url = links.site + pagePath(lang);
-  const ogImage = `${links.site}/assets/og-${lang}.png`;
+  const ogImage = `${links.site}/assets/og-${lang}.jpg`;
   const signUpUrl = links.signUp;
   const wa = `https://wa.me/${digits(links.whatsapp)}`;
   const mail = `mailto:${esc(links.email)}`;
@@ -325,7 +383,7 @@ ${media}</li>`;
         `<div class="role-panel${i === 0 ? ' is-active' : ''}" role="tabpanel" id="panel-${r.code}" aria-labelledby="tab-${r.code}" tabindex="0">
 <div class="role-head"><h3>${tx(r.name)}</h3><p>${tx(r.text)}</p></div>
 <div class="erp-side">
-<p class="erp-brand"><img src="/logo.png" alt="" width="22" height="22" loading="lazy"><span>EINORT</span><span class="erp-caption">${tx(t.roles.menuTitle)}</span></p>
+<p class="erp-brand"><img src="/assets/logo.webp" alt="" width="22" height="22" loading="lazy"><span>EINORT</span><span class="erp-caption">${tx(t.roles.menuTitle)}</span></p>
 <ul class="erp-menu">${menuFor(r.code)}</ul>
 </div>
 </div>`,
@@ -387,7 +445,7 @@ ${
 ${alternates}
 <link rel="alternate" hreflang="x-default" href="${esc(links.site + pagePath('fr'))}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="EINORT ERP">
+<meta property="og:site_name" content="EINORT Solutions">
 <meta property="og:title" content="${tx(t.htmlTitle)}">
 <meta property="og:description" content="${tx(t.description)}">
 <meta property="og:url" content="${esc(url)}">
@@ -614,12 +672,12 @@ export function renderLegalPage(lang: Lang, id: LegalId, links: Links): string {
 ${alternates}
 <link rel="alternate" hreflang="x-default" href="${esc(links.site + legalPath('fr', id))}">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="EINORT ERP">
+<meta property="og:site_name" content="EINORT Solutions">
 <meta property="og:title" content="${tx(page.title)}">
 <meta property="og:description" content="${tx(page.description)}">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:locale" content="${lang === 'fr' ? 'fr_CM' : 'en_CM'}">
-<meta property="og:image" content="${esc(`${links.site}/assets/og-${lang}.png`)}">
+<meta property="og:image" content="${esc(`${links.site}/assets/og-${lang}.jpg`)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${tx(t.ogAlt)}">
@@ -631,6 +689,7 @@ ${alternates}
 <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/js/site.js" defer></script>
+<script type="application/ld+json">${legalJsonLd(lang, id, links)}</script>
 </head>
 <body class="legal-body">
 <a class="skip" href="#main">${tx(t.skip)}</a>
@@ -709,14 +768,16 @@ ${[paras(sec.p), list, steps, table, paras(sec.end)].filter(Boolean).join('\n')}
 function topicJsonLd(lang: Lang, id: TopicId, links: Links): string {
   const page = topicPage(lang, id);
   const url = links.site + topicPath(lang, id);
-  const org = { '@type': 'Organization', name: 'EINORT SOLUTIONS', url: links.site };
+  const org = organization(links);
   const kind = TOPIC_META[id].kind;
   const about =
     kind === 'guide'
       ? {
           '@type': 'Article',
           headline: page.h1,
-          image: `${links.site}/assets/og-${lang}.png`,
+          image: `${links.site}/assets/og-${lang}.jpg`,
+          datePublished: TOPICS_UPDATED,
+          dateModified: TOPICS_UPDATED,
           author: org,
           publisher: org,
         }
@@ -732,18 +793,7 @@ function topicJsonLd(lang: Lang, id: TopicId, links: Links): string {
     '@context': 'https://schema.org',
     '@graph': [
       { ...about, url, description: page.description, inLanguage: lang },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'EINORT ERP',
-            item: links.site + pagePath(lang),
-          },
-          { '@type': 'ListItem', position: 2, name: page.link, item: url },
-        ],
-      },
+      breadcrumbs(lang, links, page.link, url),
     ],
   };
   return JSON.stringify(data).replace(/</g, '\\u003c');
@@ -807,12 +857,12 @@ ${shot(lang, meta.shot, t.shots[meta.shot], { sizes: '(max-width: 999px) 92vw, 6
 ${alternates}
 <link rel="alternate" hreflang="x-default" href="${esc(links.site + topicPath('fr', id))}">
 <meta property="og:type" content="${meta.kind === 'guide' ? 'article' : 'website'}">
-<meta property="og:site_name" content="EINORT ERP">
+<meta property="og:site_name" content="EINORT Solutions">
 <meta property="og:title" content="${tx(page.title)}">
 <meta property="og:description" content="${tx(page.description)}">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:locale" content="${lang === 'fr' ? 'fr_CM' : 'en_CM'}">
-<meta property="og:image" content="${esc(`${links.site}/assets/og-${lang}.png`)}">
+<meta property="og:image" content="${esc(`${links.site}/assets/og-${lang}.jpg`)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${tx(t.ogAlt)}">
@@ -874,7 +924,7 @@ export function renderSitemap(links: Links): string {
       (l) =>
         `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(links.site + pagePath(l))}"/>`,
     ).join('');
-    return `<url><loc>${esc(links.site + pagePath(lang))}</loc>${alts}</url>`;
+    return `<url><loc>${esc(links.site + pagePath(lang))}</loc><lastmod>${HOME_UPDATED}</lastmod>${alts}</url>`;
   }).join('\n');
   const topicUrls = TOPIC_IDS.flatMap((id) => {
     const langs = LANGS.filter((l) => TOPICS[l][id]);
@@ -884,7 +934,10 @@ export function renderSitemap(links: Links): string {
           `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(links.site + topicPath(l, id))}"/>`,
       )
       .join('');
-    return langs.map((l) => `<url><loc>${esc(links.site + topicPath(l, id))}</loc>${alts}</url>`);
+    return langs.map(
+      (l) =>
+        `<url><loc>${esc(links.site + topicPath(l, id))}</loc><lastmod>${TOPICS_UPDATED}</lastmod>${alts}</url>`,
+    );
   }).join('\n');
   const legalUrls = LEGAL_IDS.flatMap((id) =>
     LANGS.map((lang) => {
@@ -892,7 +945,7 @@ export function renderSitemap(links: Links): string {
         (l) =>
           `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(links.site + legalPath(l, id))}"/>`,
       ).join('');
-      return `<url><loc>${esc(links.site + legalPath(lang, id))}</loc>${alts}</url>`;
+      return `<url><loc>${esc(links.site + legalPath(lang, id))}</loc><lastmod>${LEGAL_UPDATED_ISO}</lastmod>${alts}</url>`;
     }),
   ).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>

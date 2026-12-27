@@ -147,7 +147,7 @@ export const COPY: Record<Lang, Copy> = {
   fr: {
     htmlTitle: 'EINORT ERP : logiciel de caisse et de stock au Cameroun',
     description:
-      'Logiciel de caisse, de gestion de stock et de comptabilité pour les commerces au Cameroun. La caisse marche sans internet. Essai gratuit, prix en FCFA.',
+      'Logiciel de caisse, de gestion de stock et de comptabilité au Cameroun, par EINORT Solutions. La caisse marche sans internet. Essai gratuit, prix en FCFA.',
     ogAlt: 'EINORT ERP : le tableau de bord de l’application, avec le logo EINORT.',
     skip: 'Aller au contenu',
     menuLabel: 'Menu principal',
@@ -396,7 +396,7 @@ export const COPY: Record<Lang, Copy> = {
   en: {
     htmlTitle: 'EINORT ERP: POS, stock and accounting software in Cameroon',
     description:
-      'Point-of-sale, inventory and accounting software for shops and businesses in Cameroon. The till works without internet. Free trial, prices in FCFA.',
+      'Point-of-sale, inventory and accounting software in Cameroon, by EINORT Solutions. The till works without internet. Free trial, prices in FCFA.',
     ogAlt: 'EINORT ERP: the app’s dashboard, with the EINORT logo.',
     skip: 'Skip to content',
     menuLabel: 'Main menu',
