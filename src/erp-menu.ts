@@ -375,7 +375,6 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
     '/collections',
     '/reports',
     '/inventory',
-    '/settings',
     '/account',
     '/status',
   ],
