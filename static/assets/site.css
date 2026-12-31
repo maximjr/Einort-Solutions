@@ -2270,3 +2270,28 @@ details[open]::details-content {
     font-size: var(--fs-small);
   }
 }
+
+/* On a touch screen every link and button is at least 44 px, the size of a thumb. A link inside a
+   text keeps its line; only the area that answers grows. */
+@media (pointer: coarse) {
+  .lang a,
+  .foot-col a {
+    min-height: 44px;
+  }
+
+  .lang a {
+    min-width: 44px;
+  }
+
+  .foot-bottom li > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  p > a:not(.btn),
+  main li > a:not([class]),
+  main li > a.nowrap {
+    padding-block: 13px;
+  }
+}
