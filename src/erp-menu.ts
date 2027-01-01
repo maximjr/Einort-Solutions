@@ -8,6 +8,7 @@ import type { Icon } from './icons.ts';
  */
 export type MenuPath =
   | '/'
+  | '/advice'
   | '/pos'
   | '/sync-reviews'
   | '/customers'
@@ -83,6 +84,7 @@ export const ERP_MENU: readonly MenuSection[] = [
     en: 'Operations',
     items: [
       { path: '/', icon: 'layoutGrid', fr: 'Vue d’ensemble', en: 'Overview' },
+      { path: '/advice', icon: 'lightbulb', fr: 'Conseils', en: 'Advice' },
       { path: '/pos', icon: 'cart', fr: 'Point de vente', en: 'Point of sale' },
       {
         path: '/sync-reviews',
@@ -319,6 +321,7 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
   OWNER: ALL,
   MANAGER: [
     '/',
+    '/advice',
     '/pos',
     '/sync-reviews',
     '/customers',
@@ -370,6 +373,7 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
   ],
   CASHIER: [
     '/',
+    '/advice',
     '/pos',
     '/customers',
     '/collections',
@@ -380,6 +384,7 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
   ],
   ACCOUNTANT: [
     '/',
+    '/advice',
     '/pos',
     '/customers',
     '/collections',
@@ -425,6 +430,7 @@ export const ROLE_MENUS: Record<RoleCode, readonly MenuPath[]> = {
   ],
   STOCK_MANAGER: [
     '/',
+    '/advice',
     '/products',
     '/inventory',
     '/receiving',
